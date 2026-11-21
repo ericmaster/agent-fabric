@@ -71,8 +71,9 @@ but never reconstruct a location known to its producer.
 - **Author:** create a new canonical plan from a goal, brief, file, or task seed.
 - **Refine:** update an eligible draft plan in place, retaining its provenance,
   destination, and relevant decision history.
-- **Amend:** revise the affected approach of an approved/in-flight plan from the
-  execution owner's diagnosis and failure evidence; follow Plan Amendment below.
+- **Amend:** change how an existing approved/projected plan meets the same delivery
+  objective, including authorized scope changes and recovery. Amend takes precedence
+  over Publish for this work; follow Plan Amendment below.
 - **Publish:** when the user explicitly instructs writing the plan to the task
   system, write the current candidate now. Skip remaining reviews and earlier
   workflow hooks. Use only the proposal-boundary invocations needed to publish.
@@ -83,8 +84,11 @@ but never reconstruct a location known to its producer.
   The host owns command syntax, state names,
   comments, and child projection.
 
-Ordinary Refine is draft-only. Approved/projected work uses Amend, preserving
-accepted work and task identity rather than creating a fresh equivalent task.
+Refine is draft-only. For a separate issue or plan, require an independently
+deliverable objective with specific creation authority. Verify the owning project,
+look for equivalent work before creating, reuse a match, and reconcile uncertain
+writes against the same identity before retrying. Recovery, review and progress
+belong to the existing work, not new tickets.
 
 ## Coexistence With Other Skills
 
@@ -276,16 +280,18 @@ implementation; retain the original failures, rationale, accepted revisions,
 child identities/progress and cumulative counters. A renamed slice or reworded
 retry is not an amendment or renewed budget.
 
-Write one versioned amendment in the declared durable planning root, identifying
+Keep one versioned amendment in the declared durable planning root, identifying
 the prior plan revision, affected phase IDs, contract/criteria delta and bounded
 remaining implementation allowance. Obtain independent plan-reviewer PASS on that
 delta against the original objective (at most two passes per materially distinct
 amendment). Reuse planning/reviewer sessions. Return the accepted revision and
 receipt to the existing execution owner; do not spawn a second execution tree.
-For hosts that cannot safely revise projected plans, retain the published parent
-and child IDs and use this explicit amendment locator in their execution packets;
-do not republish or reproject an amended body over active children. This revision
-is the active execution contract, not a claim that the task-system body changed.
+With that owner, use the host's amendment route to update the canonical plan and
+affected tasks in place. Read back the delta; retain the same identities, unchanged
+criteria and dependencies, progress and history. If safe writeback is unavailable,
+bind the exact reviewed amendment locator to the existing checkpoint and packets,
+and report remote writeback pending. Do not use the new-plan publisher for an
+amendment; never create a related issue as a fallback and never reproject.
 
 An in-scope accepted alternative continues under existing authorization. Hard
 limits still bind, and no equivalent replanning cycle is eligible. If no distinct
@@ -330,8 +336,9 @@ At the proposal boundary:
 Write the current plan candidate with its review disposition. Complete any remaining
 review within the two-pass cap; publication itself does not trigger another review.
 
-For Amend, return the reviewed revision to its existing owner as described above.
-For a new/draft plan, after writing it invoke:
+Use the host instructions below for new/draft publication or for an explicit
+same-ID Amend route if provided. On Amend, skip any generic publication command
+and return the reviewed revision to its existing owner as described above.
 
 <agent-hooks:invoke:post-plan>
 
@@ -367,8 +374,11 @@ publishing/projecting another execution tree. For initial projection, invoke:
 When this role owns the initial handoff, return actual plan/task and projected
 child identifiers (when any), then dispatch the recommended `implementor` or
 `plan-supervisor` in the same flow. Supply only relevant contracts, checks and
-evidence. Viewing or accepting a plan alone is not execution authorization.
-Do not offer already-authorized execution as another approval question.
+evidence. As the primary agent, verify delegated results against the requested
+target and drive the existing execution owner through in-scope recovery; a
+dispatch or local demo does not deliver the requested deployment. Viewing or
+accepting a plan alone is not execution authorization. Do not offer
+already-authorized execution as another approval question.
 
 ## Failure Posture
 

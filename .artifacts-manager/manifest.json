@@ -7,7 +7,7 @@
       "title": "Agent Fabric — Agent workflow",
       "type": "html",
       "file": "agent-fabric-architecture-lifecycle.html",
-      "description": "Single current human workflow reference: routing, planning, implementation, recovery, delivery and post-task review.",
+      "description": "Current agent workflow: routing, in-place plan amendments, recovery, delivery on the requested target and post-task review.",
       "tags": [
         "architecture",
         "agents",
@@ -18,7 +18,7 @@
         "mermaid"
       ],
       "createdAt": "2026-09-01T16:16:44.484Z",
-      "updatedAt": "2026-11-18T09:00:00.000Z"
+      "updatedAt": "2026-11-21T18:34:00.000Z"
     },
     {
       "id": "harness-review-guide",

@@ -13,6 +13,8 @@ Earlier unrecorded history remains in Git; do not invent releases or dates.
 
 ### Changed
 
+- Amend existing plans and tasks in place; keep recovery with the delivery owner and verify on the requested target rather than substituting a demo.
+
 - Treat requests for plans and subsequent scope clarifications as planning-only; require human execution authorization separately from reviewer acceptance before implementation handoff.
 - Distinguish implementation ownership from accepted-artifact execution outcomes; review the complete plan once, with focused same-reviewer follow-up and preserved code-review, sizing and operational gates.
 - Replace repeated policy summaries in `AGENTS.md` with conditional contract links, retaining repository rules and standalone exported role instructions.

@@ -325,3 +325,49 @@ func TestSupervisorResumeInputsAreDurable(t *testing.T) {
 		}
 	}
 }
+
+// Spec: docs/specs/supervision-and-delivery.md — decision branches in standalone roles.
+func TestAmendmentAndDeliveryDecisions(t *testing.T) {
+	for _, tc := range []struct {
+		role, scenario string
+		wants          []string
+	}{
+		{"planner", "change within existing objective", []string{
+			"same delivery objective", "Amend takes precedence over Publish",
+			"update the canonical plan and affected tasks in place",
+			"never create a related issue as a fallback", "never reproject",
+		}},
+		{"planner", "separately authorized independent objective", []string{
+			"independently deliverable objective with specific creation authority",
+			"look for equivalent work before creating", "reconcile uncertain writes",
+		}},
+		{"plan-reviewer", "reject new trees for the same objective", []string{
+			"Reject a new parent, child or related issue for the same objective",
+		}},
+		{"plan-supervisor", "recoverable child blocker and authorized target", []string{
+			"smallest safe alternative that still meets the original DoD",
+			"Verify actual child/command activity", "requested target", "not a substitute for delivery",
+		}},
+		{"plan-supervisor", "exact external decision or explicit pause", []string{
+			"one concrete user action or decision", "probes", "explicit user pause",
+			"production still requires explicit human confirmation",
+		}},
+		{"deploy-supervisor", "approved staging is not production authorization", []string{
+			"production deployment requires separate explicit human confirmation",
+			"a local demo does not verify a release",
+		}},
+	} {
+		t.Run(tc.role+"/"+tc.scenario, func(t *testing.T) {
+			d, err := ParseFile(filepath.Join("..", "..", "agents", tc.role+".md"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := strings.Join(strings.Fields(d.Body), " ")
+			for _, want := range tc.wants {
+				if !strings.Contains(body, want) {
+					t.Errorf("missing decision guidance %q", want)
+				}
+			}
+		})
+	}
+}

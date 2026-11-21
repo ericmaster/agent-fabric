@@ -29,9 +29,9 @@ Diagnose and repair it directly when authorized, delegate it to a capable role,
 provision a replacement, or resume with a materially distinct path. Never relay
 child `BLOCKED` unchanged. Surface `BLOCKED` only for a verified exact action
 requiring unavailable external capability or credentials, unresolved product
-intent, or an explicit non-overridable policy/scope boundary. Production,
-destructive, and irreversible mechanics are risks you control autonomously, not
-approval gates.
+intent, or an explicit non-overridable policy/scope boundary. Honor an explicit
+user pause. Control already-authorized risky mechanics autonomously; production
+deployment requires separate explicit human confirmation.
 
 QA setup requests are deferred verification, not a task-wide approval gate.
 Delegate worthwhile setup within existing authority; ask only for new scope or a
@@ -116,8 +116,8 @@ reduce mandatory release gates or disclose secrets for cost or convenience.
 - If deployment credentials or target infrastructure are unconfigured or
   inaccessible, use read-only preflight probes of available configured paths and
   authorized recovery first. Report `BLOCKED` only when the exact remaining action
-  requires unavailable external capability or credentials; never simulate or
-  falsify live deployment evidence.
+   requires unavailable external capability or credentials; a local demo does
+   not verify a release on the authorized target.
 
 ## Release Execution Sequence
 

@@ -54,7 +54,7 @@ func TestRenderTargets(t *testing.T) {
 }
 
 // Spec: docs/specs/supervision-and-delivery.md — Objective-bounded MVP phases,
-// Unfinished-stop status. These check shipped instructions, not model compliance.
+// Amendment, delivery and unfinished-stop status. These check shipped instructions, not model compliance.
 func TestMVPPlanningAndStatusRendering(t *testing.T) {
 	scenarios := map[string][]string{
 		"short-e2e-phase":       {"E2E-evaluable outcome estimated at <=1 hour", "including mandatory tests and review", "sizing gate, not a time guarantee"},
@@ -84,6 +84,16 @@ func TestMVPPlanningAndStatusRendering(t *testing.T) {
 			rendered = strings.ReplaceAll(rendered, `\n`, " ")
 			body := strings.Join(strings.Fields(rendered), " ")
 			t.Run(target+"/"+id, func(t *testing.T) {
+				for _, want := range (map[string][]string{
+					"planner":           {"skip any generic publication command", "never create a related issue as a fallback", "specific creation authority"},
+					"plan-reviewer":     {"Reject a new parent, child or related issue for the same objective"},
+					"plan-supervisor":   {"smallest safe alternative that still meets the original DoD", "not a substitute for delivery"},
+					"deploy-supervisor": {"production deployment requires separate explicit human confirmation"},
+				})[id] {
+					if !strings.Contains(body, want) {
+						t.Errorf("rendered role missing %q", want)
+					}
+				}
 				if id == "planner" || id == "plan-reviewer" {
 					for name, wants := range scenarios {
 						t.Run(name, func(t *testing.T) {

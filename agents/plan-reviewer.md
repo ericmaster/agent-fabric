@@ -124,7 +124,11 @@ findings; no new schema fields. Explain execution-only gates with
   and explicit contract/criteria delta. The alternative must avoid the diagnosed
   cause, preserve required outcomes, child progress and cumulative hard budgets,
   pause affected writers, and define a bounded eligible allowance. Suggested
-  implementation may change; failed evidence never becomes PASS by rewriting it.
+   implementation may change; failed evidence never becomes PASS by rewriting it.
+   Require existing plan/task IDs and unaffected criteria and dependencies. Reject
+   a new parent, child or related issue for the same objective, including
+   recovery/review/progress; an independent deliverable needs specific creation
+   authority and a deduplication check.
 
 On an unfinished stop, return implemented/pending work, clear reason and recommendation
 to the task owner for the simple status HTML via `with-artifact`; retain read-only review permissions. The owner

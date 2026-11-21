@@ -142,18 +142,17 @@ irreversible effects never imply guaranteed rollback. It chooses the least costl
 instead of requesting approval. Secret values remain process-memory-only and must
 never be disclosed or persisted.
 
-Every supervisor-profile agent is the resolver of blockers, not a blocked
-participant. A child permission boundary, refusal, malformed result, missing tool,
+The primary delivery owner remains accountable for delegated results. A child
+permission boundary, refusal, malformed result, missing tool,
 failed command, absent documentation, unsuitable fixture, unavailable local
 service/image, workspace problem, or reversible Dev-state failure remains an
-internal recovery state. The supervisor diagnoses it, repairs it directly when
-authorized, delegates it to a role with the required capability, provisions a
-replacement, or resumes with a materially distinct path. It never relays a child
-`BLOCKED` unchanged. A supervisor may surface `BLOCKED` only for a verified exact
-action that requires unavailable external capability or credentials, unresolved
-product intent, or an explicit non-overridable policy/scope boundary. Production,
-destructive, or irreversible mechanics are risk classes to control autonomously,
-not approval categories.
+internal recovery state. Verify actual worker/command activity, diagnose and
+repair within scope, and try the smallest safe alternative that preserves the
+DoD and remaining limits. Never relay a child `BLOCKED` unchanged. Escalate one
+concrete action or decision with evidence only for missing authority,
+non-inferable product intent or a verified irresolvable external dependency.
+Honor explicit pauses, independent reviews and prior human confirmation for
+production; risk controls do not grant authority.
 
 An authorized secret-loader-to-client handoff is secure when the value remains in
 process memory and passes directly from an environment variable to the local API
@@ -328,8 +327,9 @@ or exhaustive preflight is required.
 
 ### Diagnosis-driven plan amendment
 
-Exhaustion ends the failed approach and returns its existing diagnosis, attempts,
-violated criterion, accepted work and candidate/checkpoint evidence to planning
+Use Amend, not Publish, for a change to how an existing plan meets the same
+delivery objective. Exhaustion ends the failed approach and returns its diagnosis,
+attempts, violated criterion, accepted work and candidate/checkpoint evidence to planning
 through the execution owner. Wait for an in-flight diagnostic rather than duplicate
 it. Planner Amend may change suggested architecture, libraries, phase boundaries
 and implementation-specific checks, while preserving task/plan objectives and
@@ -341,11 +341,14 @@ The durable versioned amendment names prior plan revision, affected phase IDs,
 contract/criteria delta, cause-avoiding alternative and eligible bounded allowance.
 Independent plan-reviewer PASS is required (at most two passes for each materially
 distinct amendment); reuse planning/reviewer sessions and the existing execution
-owner. For a host without safe active-projection revision, retain published parent
-and child identities/progress and bind the amendment locator/review receipt in the
-checkpoint and affected packets. The explicit amendment is the active execution
-contract; do not claim the original published body changed or project duplicates.
-Routing changes likewise preserve accepted work and history.
+owner. Update and read back the canonical plan and affected tasks in place through
+the host amendment route, preserving identities, unaffected criteria and
+dependencies, progress and history. Bind the reviewed revision in the existing
+checkpoint and affected packets; if safe writeback is unavailable, report
+writeback pending. Never republish or reproject existing work or create related
+issues for an amendment, recovery, review or progress. A separately authorized,
+independently deliverable objective may use normal creation after checking for
+equivalent work; reuse matches and reconcile uncertain writes before retrying.
 
 In-scope amendments use existing execution authority. Cumulative counters, hard
 limits and episode limits remain; rewording, renaming or an equivalent approach
@@ -503,7 +506,8 @@ They and implementor use mode `all` for native delegation and direct use; legacy
 loop-supervisor retains mode `all` for compatibility.
 Carry the original objective through applicable review, scoped commit, integration,
 authorized deployment, live verification and cleanup. Record delivery stage, owner,
-target and next action; an implementation report is not proof of a deployed result.
+target and next action. A local demo or implementation report is partial evidence,
+not a substitute for verification on the requested target.
 Inherited release approval remains valid for its named scope and target; honor
 explicit repository/host confirmation rules without repeatedly requesting a granted
 approval. Scope changes, destructive actions and safety boundaries retain their gates.
