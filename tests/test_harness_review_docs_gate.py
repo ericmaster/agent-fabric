@@ -16,6 +16,8 @@ GATE = ("docs-only", "authorized", "path allowlist", "isolated worktree",
         "independent patch review", "mixed changes", "preflight")
 CLOSE = ("## findings", "## proposed improvements/fixes", "verified applicable delivery",
          "reason:", "clears:", "owner:")
+FIXED_CLAUSE = "`fixed` only after verified applicable delivery"
+PENDING_CLAUSE = "`pending` with `next step:`"
 
 
 def between(text, start, end):
@@ -37,6 +39,13 @@ def missing(section, required):
     # Spec: docs/specs/task-retrospective.md via DocsOnlyGateTests
     text = normalized(section)
     return [token for token in required if token not in text]
+
+
+def close_clause_gaps(section):
+    # Spec: docs/specs/task-retrospective.md via DocsOnlyGateTests
+    text = normalized(section)
+    return [name for name, clause in (("fixed", FIXED_CLAUSE), ("pending", PENDING_CLAUSE))
+            if clause not in text]
 
 
 class DocsOnlyGateTests(unittest.TestCase):
@@ -62,6 +71,19 @@ class DocsOnlyGateTests(unittest.TestCase):
             self.assertEqual(missing(section, CLOSE), [])
             self.assertIn("source launch", section)
             self.assertIn("JSONL", section)
+
+    def test_close_clauses_bind_fixed_after_delivery_and_pending_to_next_step(self):
+        # In-memory mutations of the extracted canonical close, not a fake message.
+        for section in (self.skill_close, self.spec_close):
+            source = normalized(section)
+            self.assertEqual(close_clause_gaps(source), [])
+            self.assertIn(FIXED_CLAUSE, source)
+            swapped = source.replace("only after", "only before", 1)
+            self.assertIn("fixed", close_clause_gaps(swapped))
+            self.assertNotIn("pending", close_clause_gaps(swapped))
+            missing_step = source.replace("`next step:`", "", 1)
+            self.assertIn("pending", close_clause_gaps(missing_step))
+            self.assertNotIn("fixed", close_clause_gaps(missing_step))
 
     def test_removing_a_canonical_gate_or_close_token_fails(self):
         # In-memory only: mutate the extracted canonical section, not a fake message.
