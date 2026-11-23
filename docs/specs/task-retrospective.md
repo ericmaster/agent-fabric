@@ -146,9 +146,14 @@ selected unresolved findings are allowed; remediated/no-change outcomes belong
 in check evidence. Unselected hints are not unresolved findings. Record PASS,
 FIX_NEEDED or BLOCKED only for the declared scope. Verification/delivery alone
 permit NOT_APPLICABLE with a reason. Preserve focused tests, independent patch
-acceptance, authority and safe delivery; avoid unrelated checklist work. Final
-report: problem → correction/no-change → validation, at most three bullets plus
-real blockers. Reviewer and source differ; keep roles/models/authentication unchanged.
+acceptance, authority and safe delivery; avoid unrelated checklist work. The final
+visible supervisor message—not the source launch, child returns, or JSONL—uses
+exactly `## findings` and `## proposed improvements/fixes`. Map each finding to its
+improvement on one line. Use `fixed` only after verified applicable delivery,
+`pending` with `next step:`, or `blocked` with `reason:`, `clears:`, and `owner:`.
+State a justified no-change plainly; do not assign those statuses. Validation
+references and the audit record stay unchanged. Reviewer and source differ; keep
+roles/models/authentication unchanged.
 
 Default to asynchronous launch with no result return. After receiving a real ID,
 record `review_requested`, submit the prompt requiring `review_started` before
@@ -205,6 +210,14 @@ its instruction locator, owning roots, integration/install targets and exclusion
 Read-only investigation applies to the worker, not the correction-owning supervisor.
 Do not add a findings-only restriction that cancels existing authority; explicit
 user report-only restrictions still win. Verify authority before writing.
+A bounded authorized docs-only change—canonical prose and guidance, including its
+spec and mechanical docs/artifact mirrors—does not wait on `delegate-task`'s
+permission-only Execution preflight and needs no new approval inside existing
+authority. Still verify the owner, isolated worktree, clean baseline, and explicit
+path allowlist; freeze the scoped diff; require independent patch review,
+applicable tests, and managed delivery. Code, executable snippets, hooks,
+runtime/config, permissions, and mixed changes keep that preflight. Do not change
+credentials, models, or permissions.
 Installed/generated copies are delivery targets, not alternate sources of truth. Create an isolated worktree from a
 known revision, record its branch/path and native correction session, preserve
 foreign work, implement a regression and run actual bounded checks. Require

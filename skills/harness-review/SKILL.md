@@ -141,10 +141,15 @@ Record four compact checks:
 Use PASS, FAIL or BLOCKED; only verification/delivery permit NOT_APPLICABLE with a
 reason. A blocked check yields BLOCKED; otherwise a failure yields FIX_NEEDED;
 otherwise PASS **within stated coverage**, never exhaustive certification. Include
-at most two unresolved selected findings in `findings`; place remediated/no-change
-outcomes in check evidence. Final report: **problem → correction/no-change → validation**,
-at most three bullets plus real blockers. Keep detailed probes/locators in native
-history/audit, not repeated transcript dumps.
+at most two unresolved selected findings in the audit `findings` field; place
+remediated/no-change outcomes in check evidence. The final visible supervisor
+message—not the source launch, child returns, or JSONL—uses exactly these headings:
+`## findings` and `## proposed improvements/fixes`. Map each finding to its
+improvement on one line. Use `fixed` only after verified applicable delivery,
+`pending` with `next step:`, or `blocked` with `reason:`, `clears:`, and `owner:`.
+State a justified no-change plainly; do not assign those statuses. Validation
+references and the audit record stay unchanged. Keep probes in native history,
+not transcript dumps.
 
 ## 4. Correct selected findings
 
@@ -166,6 +171,14 @@ findings stay FIX_NEEDED. Diagnosis never resets correction budgets.
 Verified executable maintenance authority permits autonomous scoped correction
 in the canonical owning repository. Use a child correction writer and isolated
 worktree; preserve dirty/foreign work and leave business code alone unless authorized.
+A bounded authorized docs-only change—canonical prose and guidance, including its
+spec and mechanical docs/artifact mirrors—does not wait on `delegate-task`'s
+permission-only Execution preflight and needs no new approval inside existing
+authority. An explicit report-only restriction still wins. Still verify the owner,
+isolated worktree, clean baseline, and explicit path allowlist; freeze the scoped
+diff; require independent patch review, applicable tests, and managed delivery.
+Code, executable snippets, hooks, runtime/config, permissions, and mixed changes
+keep that preflight. Do not change credentials, models, or permissions.
 Before its first edit the writer records `correction_started`: original directory,
 separate absolute worktree/branch, writer and parent review IDs, scope/authority.
 Allow **at most two cumulative correction starts per original source**, across

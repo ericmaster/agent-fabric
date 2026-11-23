@@ -13,6 +13,7 @@ Earlier unrecorded history remains in Git; do not invent releases or dates.
 
 ### Changed
 
+- Exempt a bounded authorized docs-only harness-review correction of canonical prose, its spec, and mechanical artifact mirrors from `delegate-task`'s permission-only Execution preflight. Code, executables, hooks, runtime/config, permissions, and mixed changes keep that preflight. The final visible supervisor close uses `## findings` and `## proposed improvements/fixes`; the audit record is unchanged.
 - Amend existing plans and tasks in place; keep recovery with the delivery owner and verify on the requested target rather than substituting a demo.
 
 - Treat requests for plans and subsequent scope clarifications as planning-only; require human execution authorization separately from reviewer acceptance before implementation handoff.
