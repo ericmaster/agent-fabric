@@ -67,7 +67,7 @@ func Render(target string, d agent.Definition, m Mapping, project bool) (string,
 	case "kilo":
 		return markdown(d, p, false), filepath.Join(prefix, "agents", d.ID+".md"), warn, nil
 	case "antigravity":
-		return antigravityMarkdown(d, p), filepath.Join(prefix, "agents", d.ID, "agent.md"), warn, nil
+		return antigravitySkillMarkdown(d), filepath.Join(prefix, "skills", d.ID, "SKILL.md"), warn, nil
 	case "claude":
 		return markdown(d, p, false), filepath.Join(prefix, "agents", d.ID+".md"), warn, nil
 	case "codex":
@@ -133,9 +133,19 @@ func markdown(d agent.Definition, p Profile, includeTools bool) string {
 	return b.String()
 }
 
-func antigravityMarkdown(d agent.Definition, p Profile) string {
-	body := markdown(d, p, false)
-	return strings.Replace(body, "---\n", fmt.Sprintf("---\nname: %q\n", d.ID), 1)
+// antigravitySkillMarkdown renders a minimal agentskills.io SKILL.md without
+// OpenCode-specific frontmatter fields.
+// Spec: docs/specs/agent-fabric.md
+func antigravitySkillMarkdown(d agent.Definition) string {
+	var b strings.Builder
+	b.WriteString("---\n")
+	fmt.Fprintf(&b, "name: %q\ndescription: %q\n", d.ID, d.Description)
+	b.WriteString("---\n")
+	b.WriteString(d.Body)
+	if !strings.HasSuffix(d.Body, "\n") {
+		b.WriteByte('\n')
+	}
+	return b.String()
 }
 
 func toml(d agent.Definition, p Profile) (string, error) {

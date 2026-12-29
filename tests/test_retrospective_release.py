@@ -182,6 +182,9 @@ class ReleaseAndBootstrapFixtureTests(FixtureBase):
         self.assertIn("skills/harness-review/scripts/install_context.py", names)
         self.assertIn("skills/harness-review/references/pichamber.md", names)
         self.assertIn("skills/harness-review/references/activation.md", names)
+        self.assertIn("skills/implementation-plan/SKILL.md", names)
+        self.assertIn("skills/implementation-plan/references/plan-template.md", names)
+        self.assertIn("skills/plan-review/SKILL.md", names)
         self.assertIn("skills/task-review/SKILL.md", names)
         self.assertNotIn("skills/task-review/scripts/audit.py", names)
         self.assertIn("extensions/pi/index.ts", names)
@@ -210,7 +213,15 @@ class ReleaseAndBootstrapFixtureTests(FixtureBase):
             (REPO / "extensions/pi/index.ts").read_bytes(),
         )
         self.assertTrue((self.installdir / "extensions/pi/package.json").is_file())
+        self.assertTrue((self.installdir / "skills/implementation-plan/SKILL.md").is_file())
+        self.assertTrue((self.installdir / "skills/implementation-plan/references/plan-template.md").is_file())
+        self.assertTrue((self.installdir / "skills/plan-review/SKILL.md").is_file())
         self.assertFalse((self.home / ".pi/agent/settings.json").exists())
+        # Bootstrapped CLI must install Antigravity skills without --source.
+        run([self.cli(), "sync", "--all", "--tools", "agy", "--yes"], env=self.base_env(), cwd=str(self.base))
+        self.assertTrue((self.home / ".gemini/config/skills/implementation-plan/SKILL.md").is_file())
+        self.assertTrue((self.home / ".gemini/config/skills/plan-review/SKILL.md").is_file())
+        self.assertTrue((self.home / ".gemini/GEMINI.md").is_file())
         # No activation or observation side effects anywhere: no state tree,
         # no extra plugin content, and no session artefacts (the fixture HOME
         # holds no live sessions at all, and bootstrap never starts one).

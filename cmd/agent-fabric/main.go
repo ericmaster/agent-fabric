@@ -40,7 +40,7 @@ type options struct {
 }
 
 type pendingWrite struct {
-	path, body, id, target, resource string
+	path, body, id, target, resource, blockHash, geminiExpectedHash, skillBase string
 }
 
 type hookResolution struct {
@@ -630,7 +630,7 @@ func exactAgentOverrideWrites(target string, overrides map[string]agentOverride,
 		if err != nil {
 			return nil, fmt.Errorf("update %s agent %q: %w", target, id, err)
 		}
-		writes = append(writes, pendingWrite{file.Path, updated, id, target, ""})
+		writes = append(writes, pendingWrite{path: file.Path, body: updated, id: id, target: target})
 	}
 	return writes, nil
 }
@@ -1066,11 +1066,37 @@ func expectedManagedPath(o options, file manifest.File) (string, error) {
 		if file.Agent != "" {
 			return "", fmt.Errorf("resource %q must not use an agent id", file.Resource)
 		}
+		var expected string
+		var pathErr error
+		if file.Resource == manifest.ResourceAntigravityGeminiRules {
+			if file.Target != "agy" {
+				return "", fmt.Errorf("antigravity gemini rules resource requires target agy")
+			}
+			expected, pathErr = antigravityGeminiRulesPath(o)
+			if pathErr != nil {
+				return "", pathErr
+			}
+			if file.Path != expected {
+				return "", fmt.Errorf("manifest path is outside managed destination: %s", file.Path)
+			}
+			return expected, nil
+		}
+		if isAntigravitySkillResource(file.Resource) {
+			if file.Target != "agy" {
+				return "", fmt.Errorf("antigravity skill resource requires target agy")
+			}
+			expected, pathErr = antigravitySkillExpectedPath(o, file.Resource)
+			if pathErr != nil {
+				return "", pathErr
+			}
+			if file.Path != expected {
+				return "", fmt.Errorf("manifest path is outside managed destination: %s", file.Path)
+			}
+			return expected, nil
+		}
 		if file.Resource != manifest.ResourceLearningOrigin && file.Resource != manifest.ResourceRetrospectivePlugin && file.Resource != manifest.ResourceSecretGuardPi && file.Resource != manifest.ResourceSecretGuardOpenCode {
 			return "", fmt.Errorf("unknown resource %q", file.Resource)
 		}
-		var expected string
-		var pathErr error
 		switch file.Resource {
 		case manifest.ResourceSecretGuardPi, manifest.ResourceSecretGuardOpenCode:
 			want := "pi"
@@ -1139,7 +1165,7 @@ func expectedManagedPath(o options, file manifest.File) (string, error) {
 	}
 	path := filepath.Join(prefix, "agents", file.Agent+".md")
 	if target == "antigravity" {
-		path = filepath.Join(prefix, "agents", file.Agent, "agent.md")
+		path = filepath.Join(prefix, "skills", file.Agent, "SKILL.md")
 	} else if target == "codex" {
 		path = filepath.Join(prefix, "agents", file.Agent+".toml")
 	}
@@ -1216,6 +1242,8 @@ func install(o options, sync bool) error {
 	}
 	m := manifest.Manifest{Schema: 1, Source: root, Release: release, Scope: scope, Mappings: map[string]string{}}
 	var writes []pendingWrite
+	var emptyDirs []string
+	syncAntigravity := false
 	for _, t := range ts {
 		mp, e := mapping(root, t)
 		if e != nil {
@@ -1226,6 +1254,25 @@ func install(o options, sync bool) error {
 			return e
 		}
 		m.Mappings[t] = filepath.Join("adapters", adapterTarget(t)+".json")
+		if adapterTarget(t) == "antigravity" {
+			syncAntigravity = true
+			skillWrites, omissions, e := antigravitySkillWrites(o, root, ds)
+			if e != nil {
+				return e
+			}
+			m.Omissions = append(m.Omissions, omissions...)
+			writes = append(writes, skillWrites...)
+			if len(skillWrites) > 0 {
+				geminiWrite, hasGeminiWrite, e := prepareAntigravityGeminiWrite(o, previous)
+				if e != nil {
+					return e
+				}
+				if hasGeminiWrite {
+					writes = append(writes, geminiWrite)
+				}
+			}
+			continue
+		}
 		for _, d := range ds {
 			rendering := mp
 			if override, exists := overrides[d.ID]; exists {
@@ -1248,7 +1295,7 @@ func install(o options, sync bool) error {
 			if e != nil {
 				return e
 			}
-			writes = append(writes, pendingWrite{filepath.Join(base, rel), body, d.ID, t, ""})
+			writes = append(writes, pendingWrite{path: filepath.Join(base, rel), body: body, id: d.ID, target: t})
 		}
 		hubWrites, e := exactAgentOverrideWrites(adapterTarget(t), overrides, available, ds, previous, o)
 		if e != nil {
@@ -1262,7 +1309,11 @@ func install(o options, sync bool) error {
 	}
 	writes = append(writes, assetWrites...)
 	for _, w := range writes {
-		file := manifest.File{Path: w.path, Hash: manifest.Hash([]byte(w.body)), Agent: w.id, Target: w.target, Resource: w.resource}
+		hash := manifest.Hash([]byte(w.body))
+		if w.blockHash != "" {
+			hash = w.blockHash
+		}
+		file := manifest.File{Path: w.path, Hash: hash, Agent: w.id, Target: w.target, Resource: w.resource}
 		if w.resource != "" {
 			file.Agent = ""
 		}
@@ -1276,22 +1327,48 @@ func install(o options, sync bool) error {
 	if err != nil {
 		return err
 	}
+	var preservedLegacy map[string]bool
+	if syncAntigravity {
+		legacyRemovals, legacyDirs, kept, legacyErr := planObsoleteAntigravityAgentRemovals(o, manifestPath, o.force, &m)
+		if legacyErr != nil {
+			return legacyErr
+		}
+		removals = append(removals, legacyRemovals...)
+		emptyDirs = append(emptyDirs, legacyDirs...)
+		preservedLegacy = kept
+	}
 	if err := migrateLegacy(o, &m); err != nil {
 		return err
 	}
-	m, err = mergeManifest(manifestPath, m, o)
+	m, err = mergeManifestWithPreserved(manifestPath, m, o, preservedLegacy)
 	if err != nil {
 		return err
 	}
 	if err := commitWrites(writes, removals, manifestPath, m, managed, o.force); err != nil {
 		return err
 	}
+	removeEmptyDirs(emptyDirs)
 	fmt.Printf("installed %d agents for %d tools (%s)\n", len(ds), len(ts), map[bool]string{true: "sync", false: "install"}[sync])
 	return nil
 }
 
 func safeWrite(path string, body []byte, managed map[string]string, force bool) error {
-	if err := checkWritable(path, body, managed, force); err != nil {
+	return safeWriteMode(path, body, managed, force, false)
+}
+
+func safeWriteMode(path string, body []byte, managed map[string]string, force, skipHashCheck bool) error {
+	mode := os.FileMode(0o644)
+	if info, err := os.Lstat(path); err == nil {
+		if info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular() {
+			return fmt.Errorf("refusing to replace non-regular managed path: %s", path)
+		}
+		mode = info.Mode().Perm()
+		if !skipHashCheck {
+			if err := checkWritable(path, body, managed, force); err != nil {
+				return err
+			}
+		}
+	} else if !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
@@ -1303,7 +1380,7 @@ func safeWrite(path string, body []byte, managed map[string]string, force bool) 
 	}
 	name := tmp.Name()
 	defer os.Remove(name)
-	if err = tmp.Chmod(0o644); err == nil {
+	if err = tmp.Chmod(mode); err == nil {
 		_, err = tmp.Write(body)
 	}
 	if closeErr := tmp.Close(); err == nil {
@@ -1414,7 +1491,18 @@ func commitWrites(writes []pendingWrite, removals []string, manifestPath string,
 		}
 	}
 	for _, write := range writes {
-		if err := safeWrite(write.path, []byte(write.body), managed, force); err != nil {
+		if write.skillBase != "" {
+			if err := rejectSymlinkAncestors(write.skillBase, write.path); err != nil {
+				return rollback(err)
+			}
+		}
+		if write.resource == manifest.ResourceAntigravityGeminiRules {
+			if err := safeWriteGemini(write.path, write.geminiExpectedHash, force); err != nil {
+				return rollback(err)
+			}
+			continue
+		}
+		if err := safeWriteMode(write.path, []byte(write.body), managed, force, false); err != nil {
 			return rollback(err)
 		}
 	}
@@ -1461,6 +1549,10 @@ func installedAgents(path string) (map[string]map[string]bool, error) {
 }
 
 func mergeManifest(path string, next manifest.Manifest, o options) (manifest.Manifest, error) {
+	return mergeManifestWithPreserved(path, next, o, nil)
+}
+
+func mergeManifestWithPreserved(path string, next manifest.Manifest, o options, preservedLegacy map[string]bool) (manifest.Manifest, error) {
 	previous, err := manifest.Read(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return next, nil
@@ -1477,9 +1569,37 @@ func mergeManifest(path string, next manifest.Manifest, o options) (manifest.Man
 		if nextKeys[managedFileKey(file)] {
 			continue
 		}
+		if isLegacyAntigravityAgentFile(file) {
+			if confined, lerr := legacyAntigravityAgentExpectedPath(o, file); lerr == nil {
+				if preservedLegacy[confined] {
+					files[file.Path] = file
+					continue
+				}
+				// Retain legacy entry on non-antigravity syncs while it still exists on disk.
+				_, selected := next.Mappings[file.Target]
+				if !selected && file.Target == "antigravity" {
+					_, selected = next.Mappings["agy"]
+				}
+				if !selected {
+					if _, statErr := os.Lstat(confined); statErr == nil {
+						files[file.Path] = file
+						continue
+					}
+				}
+			}
+		}
 		if _, selected := next.Mappings[file.Target]; selected {
 			if _, pathErr := expectedManagedPath(o, file); pathErr != nil {
-				next.Migration = append(next.Migration, "preserved obsolete managed file "+file.Path)
+				alreadyHandled := false
+				for _, entry := range next.Migration {
+					if strings.Contains(entry, file.Path) {
+						alreadyHandled = true
+						break
+					}
+				}
+				if !alreadyHandled {
+					next.Migration = append(next.Migration, "preserved obsolete managed file "+file.Path)
+				}
 				continue
 			}
 		}
@@ -1674,24 +1794,101 @@ func uninstall(o options) error {
 		return err
 	}
 	remaining := make([]manifest.File, 0, len(m.Files))
+	var emptyDirs []string
+	var geminiSnapshots []fileSnapshot
+	restoreGemini := func(cause error) error {
+		for i := len(geminiSnapshots) - 1; i >= 0; i-- {
+			if restoreErr := restoreSnapshot(geminiSnapshots[i]); restoreErr != nil {
+				return fmt.Errorf("%w (rollback failed for %s: %v)", cause, geminiSnapshots[i].path, restoreErr)
+			}
+		}
+		return cause
+	}
 	for _, f := range m.Files {
+		if isLegacyAntigravityAgentFile(f) {
+			expected, pathErr := legacyAntigravityAgentExpectedPath(o, f)
+			if pathErr != nil {
+				return restoreGemini(pathErr)
+			}
+			info, statErr := os.Lstat(expected)
+			if statErr != nil && !errors.Is(statErr, os.ErrNotExist) {
+				return restoreGemini(statErr)
+			}
+			if statErr == nil && (info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular()) {
+				remaining = append(remaining, f)
+				fmt.Printf("preserved non-regular file: %s\n", expected)
+				continue
+			}
+			b, readErr := os.ReadFile(expected)
+			if o.force || (readErr == nil && manifest.Hash(b) == f.Hash) {
+				if removeErr := os.Remove(expected); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
+					return restoreGemini(removeErr)
+				}
+				agentDir := filepath.Dir(expected)
+				emptyDirs = append(emptyDirs, agentDir, filepath.Dir(agentDir))
+				continue
+			}
+			remaining = append(remaining, f)
+			fmt.Printf("preserved modified file: %s\n", expected)
+			continue
+		}
 		path, pathErr := expectedManagedPath(o, f)
 		if pathErr != nil {
-			return pathErr
+			return restoreGemini(pathErr)
 		}
 		info, statErr := os.Lstat(path)
 		if statErr != nil && !errors.Is(statErr, os.ErrNotExist) {
-			return statErr
+			return restoreGemini(statErr)
 		}
 		if statErr == nil && (info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular()) {
 			remaining = append(remaining, f)
 			fmt.Printf("preserved non-regular file: %s\n", path)
 			continue
 		}
+		if f.Resource == manifest.ResourceAntigravityGeminiRules {
+			if errors.Is(statErr, os.ErrNotExist) {
+				continue
+			}
+			if symErr := rejectSymlinkAncestors(filepath.Dir(path), path); symErr != nil {
+				return restoreGemini(symErr)
+			}
+			snap, snapErr := snapshotPath(path)
+			if snapErr != nil {
+				return restoreGemini(snapErr)
+			}
+			b, readErr := os.ReadFile(path)
+			if readErr != nil {
+				return restoreGemini(readErr)
+			}
+			updated, changed, rmErr := removeManagedMarkdownBlock(b, agfGeminiStartMarker, agfGeminiEndMarker, o.force, f.Hash)
+			if rmErr != nil {
+				if strings.Contains(rmErr.Error(), "modified managed block") {
+					remaining = append(remaining, f)
+					fmt.Printf("preserved modified managed block: %s\n", path)
+					continue
+				}
+				return restoreGemini(rmErr)
+			}
+			if changed {
+				if writeErr := safeWriteMode(path, updated, nil, true, true); writeErr != nil {
+					return restoreGemini(writeErr)
+				}
+				geminiSnapshots = append(geminiSnapshots, snap)
+			}
+			continue
+		}
 		b, readErr := os.ReadFile(path)
 		if o.force || (readErr == nil && manifest.Hash(b) == f.Hash) {
 			if removeErr := os.Remove(path); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
-				return removeErr
+				return restoreGemini(removeErr)
+			}
+			if isAntigravitySkillResource(f.Resource) {
+				skillBase, sbErr := antigravitySkillBaseDir(o)
+				if sbErr == nil {
+					for dir := filepath.Dir(path); dir != skillBase && strings.HasPrefix(dir, skillBase+string(os.PathSeparator)); dir = filepath.Dir(dir) {
+						emptyDirs = append(emptyDirs, dir)
+					}
+				}
 			}
 			continue
 		}
@@ -1700,11 +1897,16 @@ func uninstall(o options) error {
 	}
 	if len(remaining) > 0 && !o.force {
 		m.Files = remaining
-		return manifest.WriteAtomic(p, m)
+		if err := manifest.WriteAtomic(p, m); err != nil {
+			return restoreGemini(err)
+		}
+		removeEmptyDirs(emptyDirs)
+		return nil
 	}
 	if err := os.Remove(p); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return err
+		return restoreGemini(err)
 	}
+	removeEmptyDirs(emptyDirs)
 	fmt.Println("uninstalled manifest-owned files")
 	return nil
 }
@@ -1734,6 +1936,21 @@ func doctor(o options) error {
 		}
 		warnings := []string{}
 		for _, file := range m.Files {
+			if isLegacyAntigravityAgentFile(file) {
+				path, pathErr := legacyAntigravityAgentExpectedPath(o, file)
+				if pathErr != nil {
+					issues = append(issues, pathErr.Error())
+					continue
+				}
+				if _, statErr := os.Lstat(path); errors.Is(statErr, os.ErrNotExist) {
+					warnings = append(warnings, fmt.Sprintf("obsolete antigravity agent entry (run sync --tools agy): %s", path))
+				} else if statErr == nil {
+					warnings = append(warnings, fmt.Sprintf("obsolete antigravity agent (run sync --tools agy): %s", path))
+				} else {
+					issues = append(issues, fmt.Sprintf("unable to inspect legacy antigravity agent %s: %v", path, statErr))
+				}
+				continue
+			}
 			path, pathErr := expectedManagedPath(o, file)
 			if pathErr != nil {
 				issues = append(issues, pathErr.Error())
@@ -1747,6 +1964,27 @@ func doctor(o options) error {
 			b, readErr := os.ReadFile(path)
 			if readErr != nil {
 				issues = append(issues, fmt.Sprintf("missing managed file: %s", path))
+				continue
+			}
+			if file.Resource == manifest.ResourceAntigravityGeminiRules {
+				if len(b) > agfGeminiMaxBytes {
+					issues = append(issues, fmt.Sprintf("GEMINI.md exceeds %d bytes (%d bytes): %s", agfGeminiMaxBytes, len(b), path))
+				}
+				start, end, found, blkErr := extractManagedMarkdownBlock(b, agfGeminiStartMarker, agfGeminiEndMarker)
+				if blkErr != nil {
+					issues = append(issues, fmt.Sprintf("%v: %s", blkErr, path))
+					continue
+				}
+				if !found {
+					issues = append(issues, fmt.Sprintf("missing managed block in GEMINI.md: %s", path))
+					continue
+				}
+				if managedBlockHash(b[start:end]) != file.Hash {
+					warnings = append(warnings, fmt.Sprintf("modified managed block: %s", path))
+				}
+				if info, statErr := os.Stat(path); statErr == nil && info.Mode().Perm()&0o022 != 0 {
+					issues = append(issues, fmt.Sprintf("world/group-writable managed file: %s", path))
+				}
 				continue
 			}
 			if manifest.Hash(b) != file.Hash {
@@ -1964,7 +2202,7 @@ func runHub(args []string) error {
 			if baseErr != nil {
 				return baseErr
 			}
-			writes = append(writes, pendingWrite{filepath.Join(base, rel), body, d.ID, target, ""})
+			writes = append(writes, pendingWrite{path: filepath.Join(base, rel), body: body, id: d.ID, target: target})
 		}
 	}
 	for _, w := range writes {

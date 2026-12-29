@@ -103,12 +103,28 @@ back when a write fails. Modified managed files are never overwritten without
 upgrades. `doctor` reports missing files, hash drift, unsafe writable permissions,
 invalid managed destinations, and unavailable source mappings.
 
-Antigravity global agents are installed to
-`~/.gemini/config/agents/<agent-id>/agent.md`; project-scoped agents use
-`<project>/.agents/agents/<agent-id>/agent.md`. The Antigravity adapter renders
-the native `name` field. When an adapter destination changes, installation removes
-only the previous manifest-owned file whose hash is unchanged, preserving modified
-or non-regular prior files as unmanaged artifacts.
+Antigravity CLI uses progressive-disclosure skills instead of OpenCode-style
+agent profiles. Global curated skills are installed to
+`~/.gemini/config/skills/<skill>/`; project-scoped skills use
+`<project>/.agents/skills/<skill>/`. Currently `planner` maps to
+`implementation-plan` and `plan-reviewer` maps to `plan-review`; unmapped roles
+are recorded as omissions because Antigravity handles them via its native
+harness and companion skills. Installing or syncing curated Antigravity skills
+also idempotently upserts a delimited managed block
+(`<!-- agent-fabric-antigravity:start -->` ... `<!-- agent-fabric-antigravity:end -->`)
+in `~/.gemini/GEMINI.md` (or `<project>/GEMINI.md` for project scope), enforcing
+the 24,000-byte rules limit, refusing symlinks or malformed/duplicate markers,
+tracking only the managed block's SHA-256 hash, preserving edits outside the
+markers, and removing only the managed block on `uninstall`. Legacy
+manifest-owned Antigravity `agents/<agent-id>/agent.md` files whose hash
+matches are removed alongside empty parent directories during `sync` or
+`uninstall`; modified or non-regular legacy files are preserved without
+`--force`. Direct `adapter.Render("antigravity", ...)` emits minimal
+agentskills.io `SKILL.md` frontmatter (`name`, `description`) at
+`skills/<id>/SKILL.md` (or `.agents/skills/<id>/SKILL.md`). When an adapter
+destination changes, installation removes only the previous manifest-owned file
+whose hash is unchanged, preserving modified or non-regular prior files as
+unmanaged artifacts.
 
 ### Pi
 
@@ -198,7 +214,9 @@ Codex's native `hooks` field, which has a different object schema.
 Release archives are static cross-platform builds accompanied by
 `sha256sums.txt` and a machine-readable `release-manifest.json`. Bootstrap verifies
 archive member paths and types before extraction, installs `agent-fabric` and a
-copied `agf` alias, removes only its bundled source directories, and never edits
+copied `agf` alias, stages bundled `agents/`, `adapters/`, `hooks/`, `assets/`,
+and `skills/` (including curated Antigravity planning skills) beside the binary,
+removes only its bundled source directories on upgrade, and never edits
 shell profiles. Archives include the optional Pi mode package at `extensions/pi`,
 including `secret-guard.ts`, and stage `extensions/opencode/secret-guard.ts`.
 Bootstrap stages those files and does not enable the guard or edit Pi or

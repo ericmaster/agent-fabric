@@ -28,26 +28,31 @@ func TestRenderTargets(t *testing.T) {
 			t.Fatal("codex instructions missing")
 		}
 		if target == "antigravity" {
-			if path != filepath.Join("agents", "demo", "agent.md") || !strings.Contains(body, "name: \"demo\"") {
-				t.Fatalf("antigravity must render a named native agent profile: path=%q body=%s", path, body)
+			if path != filepath.Join("skills", "demo", "SKILL.md") || !strings.Contains(body, "name: \"demo\"") || !strings.Contains(body, "description: \"Demo\"") {
+				t.Fatalf("antigravity must render a SKILL.md bundle: path=%q body=%s", path, body)
+			}
+			for _, leaked := range []string{"\nmode:", "\nvariant:", "\npermission:", "\nhooks:", "\nsandbox:", "\nvisibility:", "\nisolation:"} {
+				if strings.Contains(body, leaked) {
+					t.Fatalf("antigravity skill leaked OpenCode frontmatter %q:\n%s", leaked, body)
+				}
 			}
 		}
 		if target == "opencode" && strings.Contains(body, "x-agent-fabric") {
 			t.Fatal("extension leaked")
 		}
-		if target != "codex" && target != "opencode" && !strings.Contains(body, "pre-plan") {
+		if target != "codex" && target != "opencode" && target != "antigravity" && !strings.Contains(body, "pre-plan") {
 			t.Fatal("hook registration missing")
 		}
 		if target == "codex" && strings.Contains(body, "hooks =") {
 			t.Fatal("portable hook names must not be emitted as native Codex hooks")
 		}
-		if target != "opencode" && !strings.Contains(body, "sandbox") {
+		if target != "opencode" && target != "antigravity" && !strings.Contains(body, "sandbox") {
 			t.Fatal("sandbox mapping missing")
 		}
 		if strings.Contains(body, "## Agent Fabric Policy") {
 			t.Fatal("policy block leaked into agent instructions")
 		}
-		if target != "codex" && target != "opencode" && (!strings.Contains(body, "visibility") || !strings.Contains(body, "edit") || !strings.Contains(body, "network")) {
+		if target != "codex" && target != "opencode" && target != "antigravity" && (!strings.Contains(body, "visibility") || !strings.Contains(body, "edit") || !strings.Contains(body, "network")) {
 			t.Fatal("native adapter mapping missing")
 		}
 	}
@@ -115,15 +120,18 @@ func TestMVPPlanningAndStatusRendering(t *testing.T) {
 	}
 }
 
-func TestRenderAntigravityProjectPathUsesWorkspaceAgentDirectory(t *testing.T) {
+func TestRenderAntigravityProjectPathUsesWorkspaceSkillDirectory(t *testing.T) {
 	d := agent.Definition{ID: "planner", Description: "Planner", Mode: "primary", Body: "plan\n", Fabric: agent.Fabric{Profile: "planner"}}
 	m := Mapping{Profiles: map[string]Profile{"planner": {Model: "gemini/test"}}}
-	_, path, _, err := Render("antigravity", d, m, true)
+	body, path, _, err := Render("antigravity", d, m, true)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if path != filepath.Join(".agents", "agents", "planner", "agent.md") {
+	if path != filepath.Join(".agents", "skills", "planner", "SKILL.md") {
 		t.Fatalf("project antigravity path = %q", path)
+	}
+	if strings.Contains(body, "permission:") || strings.Contains(body, "mode:") || strings.Contains(body, "hooks:") {
+		t.Fatalf("antigravity skill output leaked OpenCode frontmatter:\n%s", body)
 	}
 }
 
@@ -662,7 +670,7 @@ func TestOpenCodeReviewerVisibilityPreservesPermissions(t *testing.T) {
 			if strings.Contains(body, "hidden: false") {
 				t.Fatalf("NR2-other-hidden-targets: %s emitted OpenCode hidden override for %s", target, id)
 			}
-			if target != "pi" && target != "codex" && !strings.Contains(body, "visibility: \"hidden\"") {
+			if target != "pi" && target != "codex" && target != "antigravity" && !strings.Contains(body, "visibility: \"hidden\"") {
 				t.Fatalf("NR2-other-hidden-targets: %s lost canonical hidden visibility for %s", target, id)
 			}
 		}

@@ -445,10 +445,20 @@ func TestExpectedManagedPathRejectsManifestEscape(t *testing.T) {
 func TestExpectedManagedPathSupportsAntigravityNativeLayout(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	path := filepath.Join(home, ".gemini", "config", "agents", "planner", "agent.md")
-	file := manifest.File{Path: path, Agent: "planner", Target: "agy"}
-	if got, err := expectedManagedPath(options{}, file); err != nil || got != path {
-		t.Fatalf("native antigravity path = %q, err = %v", got, err)
+	resPath := filepath.Join(home, ".gemini", "config", "skills", "implementation-plan", "SKILL.md")
+	resFile := manifest.File{Path: resPath, Target: "agy", Resource: manifest.ResourceAntigravitySkillPrefix + "implementation-plan/SKILL.md"}
+	if got, err := expectedManagedPath(options{}, resFile); err != nil || got != resPath {
+		t.Fatalf("native antigravity skill resource path = %q, err = %v", got, err)
+	}
+	geminiPath := filepath.Join(home, ".gemini", "GEMINI.md")
+	geminiFile := manifest.File{Path: geminiPath, Target: "agy", Resource: manifest.ResourceAntigravityGeminiRules}
+	if got, err := expectedManagedPath(options{}, geminiFile); err != nil || got != geminiPath {
+		t.Fatalf("native antigravity gemini path = %q, err = %v", got, err)
+	}
+	legacyPath := filepath.Join(home, ".gemini", "config", "agents", "planner", "agent.md")
+	legacyFile := manifest.File{Path: legacyPath, Agent: "planner", Target: "agy"}
+	if got, err := legacyAntigravityAgentExpectedPath(options{}, legacyFile); err != nil || got != legacyPath {
+		t.Fatalf("legacy antigravity confined path = %q, err = %v", got, err)
 	}
 }
 

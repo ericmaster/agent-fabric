@@ -1,8 +1,10 @@
 # Agent Fabric
 
-Agent Fabric installs twelve portable agents into OpenCode, Kilo, Antigravity CLI,
-Codex, Claude Code, and Pi. It copies generated files and records ownership in a
-manifest so upgrades do not overwrite user edits.
+Agent Fabric installs twelve portable agents into OpenCode, Kilo, Codex, Claude
+Code, and Pi, and curated progressive-disclosure skills (plus a managed
+`GEMINI.md` planning pointer block) into Antigravity CLI. It copies generated
+files and records ownership in a manifest so upgrades do not overwrite user
+edits.
 
 [Agent workflow](https://artifacts.nimblersoft.com/project/agent-fabric/artifact/agent-fabric-architecture-lifecycle)
 is the single human guide to routing, planning, implementation, recovery and delivery.
@@ -63,8 +65,11 @@ outside a checkout.
 
 Global installation is the default. Use `--project` for files inside a specific
 repository. Generated paths are the native agent directories for each target.
-For Antigravity CLI, these are `~/.gemini/config/agents/<agent-id>/agent.md`
-globally and `.agents/agents/<agent-id>/agent.md` per project.
+For Antigravity CLI, Agent Fabric installs curated skills (`implementation-plan`,
+`plan-review`) into `~/.gemini/config/skills/<skill>/` globally (or
+`.agents/skills/<skill>/` per project) and maintains a delimited planning-skills
+pointer block in `~/.gemini/GEMINI.md` (or `<project>/GEMINI.md`), removing
+unmodified legacy `agents/<agent-id>/agent.md` files on `sync`.
 
 Pi requires its optional subagent extension; follow [Pi setup](docs/runbooks/pi.md)
 before installing with `--tools pi`.

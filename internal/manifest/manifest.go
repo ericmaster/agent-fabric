@@ -36,6 +36,14 @@ const ResourceSecretGuardPi = "secret-guard-pi"
 // It is not an agent id.
 const ResourceSecretGuardOpenCode = "secret-guard-opencode"
 
+// ResourceAntigravitySkillPrefix prefixes manifest resource IDs for curated
+// Antigravity CLI skill files installed from skills/<skill>/.
+const ResourceAntigravitySkillPrefix = "antigravity-skill:"
+
+// ResourceAntigravityGeminiRules identifies the delimited Agent Fabric block
+// managed inside GEMINI.md for Antigravity CLI.
+const ResourceAntigravityGeminiRules = "antigravity-gemini-rules"
+
 type Manifest struct {
 	Schema    int               `json:"schema"`
 	Source    string            `json:"source"`
