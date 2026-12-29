@@ -2,7 +2,7 @@
 title: "Spec: supervision, autonomous execution, and delivery"
 type: spec
 status: active
-covers: agents/plan-supervisor.md, agents/loop-supervisor.md, agents/deploy-supervisor.md, agents/bug-fixer.md, agents/planner.md, agents/plan-reviewer.md, internal/agent/supervision_policy_test.go
+covers: agents/plan-supervisor.md, agents/deploy-supervisor.md, agents/bug-fixer.md, agents/planner.md, agents/plan-reviewer.md, internal/agent/supervision_policy_test.go
 last_checked: 2026-10-30
 ---
 
@@ -502,8 +502,8 @@ never invent a link or publish unsafely. This obligation grants no new publicati
 authority. Templates and viewer mechanics belong to `with-artifact`, not each agent.
 
 Plan and deploy supervisors own delivery, not merely dispatch or a local PASS.
-They and implementor use mode `all` for native delegation and direct use; legacy
-loop-supervisor retains mode `all` for compatibility.
+They and implementor use mode `all` for native delegation and direct use;
+`loop-supervisor` is retired and removed from canonical agents.
 Carry the original objective through applicable review, scoped commit, integration,
 authorized deployment, live verification and cleanup. Record delivery stage, owner,
 target and next action. A local demo or implementation report is partial evidence,

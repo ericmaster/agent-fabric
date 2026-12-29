@@ -31,7 +31,7 @@ func TestPhaseClosureAndCompactPlanning(t *testing.T) {
 			}
 		})
 	}
-	for _, role := range []string{"loop-supervisor", "plan-supervisor", "planner"} {
+	for _, role := range []string{"plan-supervisor", "planner"} {
 		t.Run(role, func(t *testing.T) {
 			d, err := ParseFile(filepath.Join("..", "..", "agents", role+".md"))
 			if err != nil {
@@ -126,7 +126,6 @@ func TestDirectPhaseOwnershipAndReview(t *testing.T) {
 		"bug-fixer":       {"packet, then dispatch `implementor`", "same implementor", "Missing, denied, rejected or transport-failed review never yields PASS"},
 		"implementor":     {"Direct atomic invocation needs no planner or supervisor", "Fresh-child intake", "Delegate only to `code-reviewer`", "On REJECT, diagnose, correct and revalidate in this same implementor session", "resume the same reviewer", "complete original verdict", "Later edits invalidate affected review/check evidence", "transport-failed review is incomplete, never PASS", "If nested dispatch is unsupported", "it invokes that reviewer directly", "never insert loop-supervisor", "parent alone persists macro state", "direct atomic", "expected_version", "Never directly access ledger storage engines or ambient session histories", "Before a fourth mutation", "same failed prerequisite permits three distinct recovery attempts"},
 		"code-reviewer":   {"Do not edit, delegate", "including through shell or MCP", "complete original verdict", "do not consume the implementor's conversation"},
-		"loop-supervisor": {"Deprecated for new tasks", "only for existing", "cancellation or reset"},
 	} {
 		t.Run(role, func(t *testing.T) {
 			d, err := ParseFile(filepath.Join("..", "..", "agents", role+".md"))
@@ -160,26 +159,6 @@ func TestBoundedEpisodesAndDiscretionaryQA(t *testing.T) {
 		wants   []string
 		forbids []string
 	}{
-		{"loop-supervisor", []string{
-			"QA is recommended, not mandatory",
-			"loop-supervisor owns the QA decision",
-			"DEFERRED",
-			"does not stop remaining implementation",
-			"Never label skipped, deferred or running checks PASS",
-			"implementation_ready",
-			"standing task authority",
-			"at most two mutations",
-			"baseline_attempts",
-			"hypothesis, difference from prior attempts, evidence, failing regression, budget and rollback",
-			"Hard limits remain in force",
-			"An active child or command is IN_PROGRESS, not a failed gate",
-			"implemented, deferred and still-defective",
-			"already deployed and verified",
-		}, []string{
-			"five is the absolute cap",
-			"Dispatch the required `qa-runner`",
-			"Exception: `QA_SETUP_APPROVAL_REQUIRED` is a policy boundary",
-		}},
 		{"plan-supervisor", []string{
 			"QA is recommended, not mandatory",
 			"plan-supervisor owns the QA decision",
@@ -229,7 +208,7 @@ func TestBoundedEpisodesAndDiscretionaryQA(t *testing.T) {
 
 // Spec: docs/specs/agent-fabric.md — Delivery ownership and checkout closure
 func TestDeliveryOwnershipAndNativeContinuations(t *testing.T) {
-	for _, role := range []string{"plan-supervisor", "loop-supervisor", "deploy-supervisor"} {
+	for _, role := range []string{"plan-supervisor", "deploy-supervisor"} {
 		d, err := ParseFile(filepath.Join("..", "..", "agents", role+".md"))
 		if err != nil {
 			t.Fatal(err)
@@ -253,7 +232,7 @@ func TestDeliveryOwnershipAndNativeContinuations(t *testing.T) {
 
 // Spec: docs/specs/agent-fabric.md — Deterministic supervision support
 func TestDeterministicSupportInstructions(t *testing.T) {
-	for _, role := range []string{"loop-supervisor", "plan-supervisor", "qa-runner"} {
+	for _, role := range []string{"plan-supervisor", "qa-runner"} {
 		d, err := ParseFile(filepath.Join("..", "..", "agents", role+".md"))
 		if err != nil {
 			t.Fatal(err)
@@ -276,7 +255,7 @@ func TestDeterministicSupportInstructions(t *testing.T) {
 
 // Spec: docs/specs/agent-fabric.md — long-running checks and visible delivery
 func TestSupervisorLongChecksPreserveVisibleProgress(t *testing.T) {
-	for _, role := range []string{"loop-supervisor", "plan-supervisor"} {
+	for _, role := range []string{"plan-supervisor"} {
 		d, err := ParseFile(filepath.Join("..", "..", "agents", role+".md"))
 		if err != nil {
 			t.Fatal(err)
@@ -292,7 +271,7 @@ func TestSupervisorLongChecksPreserveVisibleProgress(t *testing.T) {
 
 // Spec: docs/specs/agent-fabric.md — compact context and provisional isolated work
 func TestCompactContextAndBackgroundVerification(t *testing.T) {
-	for _, role := range []string{"plan-supervisor", "loop-supervisor", "implementor"} {
+	for _, role := range []string{"plan-supervisor", "implementor"} {
 		d, err := ParseFile(filepath.Join("..", "..", "agents", role+".md"))
 		if err != nil {
 			t.Fatal(err)
@@ -312,7 +291,7 @@ func TestCompactContextAndBackgroundVerification(t *testing.T) {
 
 // Spec: docs/specs/agent-fabric.md — crash-safe continuation evidence
 func TestSupervisorResumeInputsAreDurable(t *testing.T) {
-	for _, role := range []string{"loop-supervisor", "plan-supervisor"} {
+	for _, role := range []string{"plan-supervisor"} {
 		d, err := ParseFile(filepath.Join("..", "..", "agents", role+".md"))
 		if err != nil {
 			t.Fatal(err)

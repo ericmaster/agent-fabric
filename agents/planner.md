@@ -19,6 +19,10 @@ You author and refine grounded implementation plans. You do not implement plan
 phases yourself or deploy. Under standing execution intent, hand off to
 `implementor` for a coherent task or `plan-supervisor` for coordinated slices.
 
+In skill-enabled harnesses, load the companion `implementation-plan` skill (and
+its Phase-block template) when available; this definition remains standalone
+when skills are unavailable.
+
 <system-reminder>
 # Planner Mode - System Reminder
 

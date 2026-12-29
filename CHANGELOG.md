@@ -5,13 +5,27 @@ Earlier unrecorded history remains in Git; do not invent releases or dates.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
+### Added
+
+- Curated Antigravity CLI skills (`implementation-plan`, `plan-review`, `code-review-gate`) installed to `~/.gemini/config/skills/<skill>/` (or `.agents/skills/<skill>/` per project) with a delimited, block-hashed managed pointer block in `GEMINI.md` (enforcing the 24,000-byte limit, symlink/traversal guards, CRLF/EOF handling, write-time re-validation, and snapshot rollback on uninstall).
+- `code-review-gate` skill complementing built-in and two-axis Standards/Spec `code-review` with static-gates-first, mental mutation testing for hollow tests, entry-point-to-sink tracing, and `new`/`repeat` regression tracking.
+- Companion-skill pointers in canonical `planner`, `plan-reviewer`, and `code-reviewer` definitions while keeping standalone role definitions portable.
+- Release/bootstrap staging of bundled `skills/` beside the `agent-fabric` binary so Antigravity skill installs work without `--source`.
+- `agent-fabric route`: advisory difficulty router (easy → implementor; complex → planner), with explicit override/escalation and no dispatch or automatic retry. Contract: [`docs/specs/difficulty-router.md`](docs/specs/difficulty-router.md).
+
 ### Removed
 
+- Retire deprecated `agents/loop-supervisor.md`, `docs/architecture/loop-supervisor.md`, and deprecated `skills/task-review/` redirect (keeping `loop-supervisor` only in legacy uninstall cleanup).
 - Retire the temporary retrospective implementation-plan artifact; replace it with a current-state harness-review architecture/workflow guide. Projektor remains the plan SSOT.
 - Remove the retrospective decisions artifact; retain its condensed historical decision in Projektor and keep future task-plan updates and decision comments there.
 - Withdraw unreleased optional fail-open Decide screening from `guard check`. `op: "screen"` and request fields `text`, `assessment`, and `model` are invalid. Historical screening environment names do not configure a model client. Deterministic shell and read checks are unchanged.
 
 ### Changed
+
+- Antigravity adapter now emits minimal agentskills.io `SKILL.md` frontmatter (`name`, `description`) at `skills/<id>/SKILL.md` and safely cleans up unmodified legacy `agents/<id>/agent.md` files during `sync` (leaving modified/unmanaged files untouched without `--force`).
+- Trim redundant legacy `loop-supervisor` continuation branch from `implementor.md` and update active agent counts from twelve to eleven.
 
 - Exempt a bounded authorized docs-only harness-review correction of canonical prose, its spec, and mechanical artifact mirrors from `delegate-task`'s permission-only Execution preflight. Code, executables, hooks, runtime/config, permissions, and mixed changes keep that preflight. The final visible supervisor close uses `## findings` and `## proposed improvements/fixes`; the audit record is unchanged.
 - Amend existing plans and tasks in place; keep recovery with the delivery owner and verify on the requested target rather than substituting a demo.
@@ -29,11 +43,7 @@ Earlier unrecorded history remains in Git; do not invent releases or dates.
 - Document isolated exact-version Pi test fixtures with private, distinct npm configuration paths and explicit Node/Go package selectors.
 - Make fresh direct implementor execution ledger-free with compact truthful output; preserve parent macro ownership and explicit legacy continuity. Resolve implementor's ledger hook to an on-demand reference instead of embedding its body/template; other roles remain unchanged.
 - Make the top-level task owner evaluate harness review across delegated work, including direct harness/skill maintenance, and communicate its decision at every closure; preserve nonrecursive assigned review episodes and native-context installation.
-- Delegate phases and bounded fixes directly to implementor, which owns tests/remediations and independent code review in the same session. Retain loop-supervisor only for existing continuations, with unchanged history/budgets. Scope OpenCode implementor delegation to code-reviewer; preserve fail-closed review, single-owner hooks/checkpoints, and direct reviewer fallback when nesting is unavailable.
-
-### Added
-
-- `agent-fabric route`: advisory difficulty router (easy → implementor; complex → planner), with explicit override/escalation and no dispatch or automatic retry. Contract: [`docs/specs/difficulty-router.md`](docs/specs/difficulty-router.md).
+- Delegate phases and bounded fixes directly to implementor, which owns tests/remediations and independent code review in the same session. Scope OpenCode implementor delegation to code-reviewer; preserve fail-closed review, single-owner hooks/checkpoints, and direct reviewer fallback when nesting is unavailable.
 
 ## [0.3.0] - 2026-10-31
 

@@ -76,7 +76,7 @@ func TestMVPPlanningAndStatusRendering(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, id := range []string{"planner", "plan-reviewer", "implementor", "plan-supervisor", "loop-supervisor", "deploy-supervisor", "bug-fixer"} {
+		for _, id := range []string{"planner", "plan-reviewer", "implementor", "plan-supervisor", "deploy-supervisor", "bug-fixer"} {
 			d, err := agent.ParseFile(filepath.Join("..", "..", "agents", id+".md"))
 			if err != nil {
 				t.Fatal(err)
@@ -437,7 +437,7 @@ func TestImplementorReviewPermissionScope(t *testing.T) {
 }
 
 func TestEvalDoDOpenCodeRendering(t *testing.T) {
-	for _, role := range []string{"implementor", "loop-supervisor"} {
+	for _, role := range []string{"implementor"} {
 		t.Run(role, func(t *testing.T) {
 			d, err := agent.ParseFile(filepath.Join("..", "..", "agents", role+".md"))
 			if err != nil {

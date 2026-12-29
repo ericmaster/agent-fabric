@@ -14,6 +14,10 @@ x-agent-fabric:
 ---
 # Plan Reviewer
 
+In skill-enabled harnesses, pair this role with the companion `plan-review`
+skill when available; this definition remains standalone when skills are
+unavailable.
+
 <agent-hooks:list-available>
 
 The optional pre-plan hook may enrich or validate supplied context, but it cannot

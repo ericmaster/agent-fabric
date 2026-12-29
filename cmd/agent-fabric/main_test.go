@@ -788,18 +788,21 @@ func TestPlannerPrePlanHookRendering(t *testing.T) {
 	})
 }
 
-func TestLoopSupervisorDelegationHooksAreNoopsByDefault(t *testing.T) {
+func TestPlanSupervisorDelegationHooksAreNoopsByDefault(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	current, err := agent.ParseFile(filepath.Join("..", "..", "agents", "loop-supervisor.md"))
+	current, err := agent.ParseFile(filepath.Join("..", "..", "agents", "plan-supervisor.md"))
 	if err != nil {
-		t.Fatalf("failed to parse canonical loop supervisor: %v", err)
+		t.Fatalf("failed to parse canonical plan supervisor: %v", err)
 	}
 	legacy := current
-	legacy.Fabric.Hooks = []string{"load-task", "record-ledger"}
+	legacy.Fabric.Hooks = []string{"load-task", "pre-plan", "label", "decompose", "record-ledger"}
 	for _, event := range current.Fabric.Hooks {
 		if isDelegationLifecycleHook(event) {
-			legacy.Body = strings.ReplaceAll(legacy.Body, "<agent-hooks:invoke:"+event+">", "")
+			marker := "<agent-hooks:invoke:" + event + ">"
+			legacy.Body = strings.ReplaceAll(legacy.Body, marker+"\n\n", "")
+			legacy.Body = strings.ReplaceAll(legacy.Body, marker+"\n", "")
+			legacy.Body = strings.ReplaceAll(legacy.Body, marker, "")
 		}
 	}
 
@@ -827,9 +830,9 @@ func TestRecordLedgerHookResolvesScriptAndRendersTemplate(t *testing.T) {
 	if err := os.WriteFile(scriptPath, []byte("#!/usr/bin/env bash\nexit 0\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	current, err := agent.ParseFile(filepath.Join("..", "..", "agents", "loop-supervisor.md"))
+	current, err := agent.ParseFile(filepath.Join("..", "..", "agents", "plan-supervisor.md"))
 	if err != nil {
-		t.Fatalf("failed to parse loop-supervisor: %v", err)
+		t.Fatalf("failed to parse plan-supervisor: %v", err)
 	}
 	rendered, err := renderHookPlaceholders(current, "")
 	if err != nil {
@@ -843,9 +846,9 @@ func TestRecordLedgerHookResolvesScriptAndRendersTemplate(t *testing.T) {
 func TestRecordLedgerHookRendersContinuationWhenUninstalled(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	current, err := agent.ParseFile(filepath.Join("..", "..", "agents", "loop-supervisor.md"))
+	current, err := agent.ParseFile(filepath.Join("..", "..", "agents", "plan-supervisor.md"))
 	if err != nil {
-		t.Fatalf("failed to parse loop-supervisor: %v", err)
+		t.Fatalf("failed to parse plan-supervisor: %v", err)
 	}
 	rendered, err := renderHookPlaceholders(current, "")
 	if err != nil {
@@ -859,7 +862,7 @@ func TestRecordLedgerHookRendersContinuationWhenUninstalled(t *testing.T) {
 	}
 }
 
-func TestLoopSupervisorDelegationHooksRenderBeforeDelegation(t *testing.T) {
+func TestPlanSupervisorDelegationHooksRenderBeforeDelegation(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	hooks := filepath.Join(home, ".agent-hooks")
@@ -869,16 +872,16 @@ func TestLoopSupervisorDelegationHooksRenderBeforeDelegation(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(hooks, "pre-delegate-implementor.md"), []byte("Check the task context."), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	current, err := agent.ParseFile(filepath.Join("..", "..", "agents", "loop-supervisor.md"))
+	current, err := agent.ParseFile(filepath.Join("..", "..", "agents", "plan-supervisor.md"))
 	if err != nil {
-		t.Fatalf("failed to parse canonical loop supervisor: %v", err)
+		t.Fatalf("failed to parse canonical plan supervisor: %v", err)
 	}
 	rendered, err := renderHookPlaceholders(current, "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(rendered.Body, "Check the task context.\n\n2. Validate the packet, then dispatch or resume `implementor`") {
-		t.Fatalf("delegation hook was not rendered before packet validation and implementor dispatch:\n%s", rendered.Body)
+	if !strings.Contains(rendered.Body, "Check the task context.\n\n") {
+		t.Fatalf("delegation hook was not rendered before implementor dispatch:\n%s", rendered.Body)
 	}
 }
 
@@ -929,17 +932,6 @@ func TestFreshContextSafeguardsSurviveEmptyHookRenderingAcrossMappings(t *testin
 		dispatcher bool
 		anchors    []string
 	}{
-		{"loop-supervisor", true, []string{
-			"stop with `BLOCKED` and name the exact gap",
-			"Packet validation precedes every initial, retry, and remediation dispatch",
-			"packet, then dispatch or resume `implementor` using the continuity rule",
-			"packet, then dispatch `code-reviewer` independently of the author",
-			"packet, then dispatch or resume `qa-runner`",
-			"packet, then dispatch or resume `expert-debugger` using the continuity rule",
-			"Resume at `next_stage`, not automatically at implementation",
-			"installed hook persistence error blocks dispatch",
-			"Every retry, remediation, or idle-child redispatch repeats the applicable hook and immediate packet validation",
-		}},
 		{"plan-supervisor", true, []string{
 			"return `BLOCKED` for fresh-child intake, or keep the affected phase `BLOCKED`, and name the exact gap",
 			"Every fresh child dispatch requires a validated self-locating Delegation Packet",

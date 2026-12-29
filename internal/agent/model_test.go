@@ -28,7 +28,6 @@ func TestCanonicalAgentsRetainWorkflowContracts(t *testing.T) {
 	anchors := map[string][]string{
 		"planner":           {"## Initial Understanding", "## Design", "## Independent Review", "## Final Plan And Proposal"},
 		"plan-supervisor":   {"## Execution Model", "## Evidence Contract", "## Failure And Recovery"},
-		"loop-supervisor":   {"## Outcome Contract", "## Atomic Execution Loop", "## Bounded Recovery"},
 		"implementor":       {"Before editing", "Run the exact required checks", "## Execution And Handoff"},
 		"code-reviewer":     {"adversarial, read-only gate", "mental mutation test", "## Review Protocol", "ACCEPT|REJECT"},
 		"expert-debugger":   {"up to three distinct hypotheses", "bounded remediation brief", "## Recovery Protocol", "failure_classification"},
@@ -52,7 +51,7 @@ func TestCanonicalAgentsRetainWorkflowContracts(t *testing.T) {
 }
 
 func TestCanonicalExecutionRolesRetainAutonomousRecovery(t *testing.T) {
-	for _, id := range []string{"plan-supervisor", "loop-supervisor", "implementor", "qa-runner"} {
+	for _, id := range []string{"plan-supervisor", "implementor", "qa-runner"} {
 		d, err := ParseFile(filepath.Join("..", "..", "agents", id+".md"))
 		if err != nil {
 			t.Fatalf("parse %s: %v", id, err)
@@ -70,7 +69,7 @@ func TestCanonicalExecutionRolesRetainAutonomousRecovery(t *testing.T) {
 }
 
 func TestCanonicalCredentialHandoffStaysAutonomousAndSecretSafe(t *testing.T) {
-	for _, id := range []string{"loop-supervisor", "implementor", "qa-runner"} {
+	for _, id := range []string{"implementor", "qa-runner"} {
 		d, err := ParseFile(filepath.Join("..", "..", "agents", id+".md"))
 		if err != nil {
 			t.Fatalf("parse %s: %v", id, err)
@@ -89,7 +88,7 @@ func TestCanonicalCredentialHandoffStaysAutonomousAndSecretSafe(t *testing.T) {
 }
 
 func TestCanonicalExecutionRolesRequireProvenExternalBlockers(t *testing.T) {
-	for _, id := range []string{"plan-supervisor", "loop-supervisor", "implementor", "qa-runner"} {
+	for _, id := range []string{"plan-supervisor", "implementor", "qa-runner"} {
 		d, err := ParseFile(filepath.Join("..", "..", "agents", id+".md"))
 		if err != nil {
 			t.Fatalf("parse %s: %v", id, err)
@@ -119,7 +118,7 @@ func TestCanonicalExecutionRolesRequireProvenExternalBlockers(t *testing.T) {
 }
 
 func TestCanonicalSupervisorsOwnBlockerResolution(t *testing.T) {
-	for _, id := range []string{"plan-supervisor", "loop-supervisor", "deploy-supervisor", "bug-fixer"} {
+	for _, id := range []string{"plan-supervisor", "deploy-supervisor", "bug-fixer"} {
 		d, err := ParseFile(filepath.Join("..", "..", "agents", id+".md"))
 		if err != nil {
 			t.Fatalf("parse %s: %v", id, err)
@@ -244,7 +243,7 @@ func TestAutonomousFlowPreservesOnlyExternalGates(t *testing.T) {
 }
 
 func TestExecutionSupervisorsDoNotReconfirmApprovedWork(t *testing.T) {
-	for _, id := range []string{"plan-supervisor", "loop-supervisor"} {
+	for _, id := range []string{"plan-supervisor"} {
 		d, err := ParseFile(filepath.Join("..", "..", "agents", id+".md"))
 		if err != nil {
 			t.Fatal(err)
@@ -282,7 +281,7 @@ func TestAutonomousBudgetAndProportionalSafetyContract(t *testing.T) {
 		t.Error("spec restored repeated production approval")
 	}
 
-	for _, id := range []string{"plan-supervisor", "loop-supervisor", "deploy-supervisor"} {
+	for _, id := range []string{"plan-supervisor", "deploy-supervisor"} {
 		d, err := ParseFile(filepath.Join("..", "..", "agents", id+".md"))
 		if err != nil {
 			t.Fatal(err)
@@ -334,7 +333,6 @@ func TestExpertDebuggerUsesSolverProfile(t *testing.T) {
 
 func TestCanonicalFreshContextDelegationContracts(t *testing.T) {
 	dispatchers := []string{
-		"loop-supervisor",
 		"plan-supervisor",
 		"planner",
 		"bug-fixer",
@@ -363,11 +361,6 @@ func TestCanonicalFreshContextDelegationContracts(t *testing.T) {
 			agent  string
 			anchor string
 		}{
-			{"loop initial implementor", "loop-supervisor", "packet, then dispatch or resume `implementor` using the continuity rule"},
-			{"loop code reviewer", "loop-supervisor", "packet, then dispatch `code-reviewer` independently of the author"},
-			{"loop QA runner", "loop-supervisor", "packet, then dispatch or resume `qa-runner`"},
-			{"loop expert debugger", "loop-supervisor", "packet, then dispatch or resume `expert-debugger` using the continuity rule"},
-			{"loop retries and remediation", "loop-supervisor", "Every retry, remediation, or idle-child redispatch repeats the applicable hook and immediate packet validation"},
 			{"plan first implementor", "plan-supervisor", "The first `implementor` for a phase is a fresh child"},
 			{"plan resume recorded session", "plan-supervisor", "idle-child report collection resume that recorded session"},
 			{"plan replacement session", "plan-supervisor", "A replacement session"},
@@ -479,7 +472,6 @@ func TestCanonicalFreshContextDelegationContracts(t *testing.T) {
 			agent         string
 			failureAnchor string
 		}{
-			{"loop-supervisor", "stop with `BLOCKED` and name the exact gap"},
 			{"plan-supervisor", "return `BLOCKED` for fresh-child intake, or keep the affected phase `BLOCKED`, and name the exact gap"},
 			{"planner", "stop fresh-child intake or the affected child dispatch and report the exact gap"},
 			{"implementor", "return `BLOCKED` naming the exact gap"},
@@ -514,7 +506,6 @@ func TestCanonicalFreshContextDelegationContracts(t *testing.T) {
 			inspection string
 		}{
 			{"normative spec", string(spec), "For fresh-child intake and outgoing packet validation, required task and evidence artifacts are resolved only from packet content", "Normal repository inspection for fresh-child intake begins only after all required packet inputs resolve"},
-			{"loop supervisor", bodies["loop-supervisor"], "For fresh-child intake and outgoing packet validation, resolve required inputs only from packet content", "Normal repository inspection for fresh-child intake begins only after all required packet inputs resolve"},
 			{"implementor", bodies["implementor"], "Resolve required inputs only from packet content", "Normal repository inspection begins only after all required packet inputs resolve"},
 		}
 		for _, tt := range tests {
@@ -547,7 +538,7 @@ func TestCanonicalFreshContextDelegationContracts(t *testing.T) {
 	t.Run("architecture entry points link to one human reference and canonical roles", func(t *testing.T) {
 		const reference = "https://artifacts.nimblersoft.com/project/agent-fabric/artifact/agent-fabric-architecture-lifecycle"
 		for _, name := range []string{
-			"planner", "plan-reviewer", "plan-supervisor", "loop-supervisor", "implementor",
+			"planner", "plan-reviewer", "plan-supervisor", "implementor",
 			"code-reviewer", "qa-runner", "expert-debugger", "bug-fixer", "deploy-supervisor",
 		} {
 			t.Run(name, func(t *testing.T) {
@@ -622,7 +613,7 @@ func TestCanonicalFreshContextDelegationContracts(t *testing.T) {
 }
 
 func TestCanonicalAgentsUseInstallTimeHookPlaceholders(t *testing.T) {
-	for _, id := range []string{"planner", "plan-supervisor", "loop-supervisor", "implementor", "code-reviewer", "expert-debugger", "plan-reviewer", "qa-runner", "deploy-supervisor", "bug-fixer", "report-reviewer"} {
+	for _, id := range []string{"planner", "plan-supervisor", "implementor", "code-reviewer", "expert-debugger", "plan-reviewer", "qa-runner", "deploy-supervisor", "bug-fixer", "report-reviewer"} {
 		d, err := ParseFile(filepath.Join("..", "..", "agents", id+".md"))
 		if err != nil {
 			t.Fatalf("parse %s: %v", id, err)
@@ -711,10 +702,6 @@ func TestSupervisorResumeHandleIsMandatory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	loopSup, err := ParseFile(filepath.Join("..", "..", "agents", "loop-supervisor.md"))
-	if err != nil {
-		t.Fatal(err)
-	}
 
 	shared := "new resolving authority arrives, the approved scope identity changes, or the recorded continuation is unavailable"
 	for _, tc := range []struct {
@@ -731,13 +718,6 @@ func TestSupervisorResumeHandleIsMandatory(t *testing.T) {
 			"pass that resume handle on every later",
 			"Open a new `implementor` session only when " + shared,
 			"Context length is not continuation unavailability: resume the recorded session",
-			"Reuse a finding's recorded diagnosis",
-		}},
-		{"loop-supervisor", loopSup.Body, []string{
-			"pass that resume handle on every later dispatch for the",
-			"Open a new session for a role only when " + shared,
-			"Context length is not continuation unavailability: resume the recorded session",
-			"dispatch or resume `expert-debugger` using the continuity rule",
 			"Reuse a finding's recorded diagnosis",
 		}},
 	} {
@@ -760,14 +740,6 @@ func TestSupervisorResumeHandleIsMandatory(t *testing.T) {
 			t.Errorf("plan-supervisor still authorizes a new loop via %q", forbidden)
 		}
 	}
-	for _, forbidden := range []string{
-		"creating that session only when the finding has no recorded diagnosis",
-		"independent diagnostic context",
-	} {
-		if strings.Contains(loopSup.Body, forbidden) {
-			t.Errorf("loop-supervisor still authorizes a replacement session via %q", forbidden)
-		}
-	}
 
 }
 
@@ -784,13 +756,6 @@ func TestSupervisionRecoveryContracts(t *testing.T) {
 			"second substantive code or specification rejection",
 			"Environment and harness failures do not count",
 		}, []string{"Re-brief the same phase with the diagnostic artifact and cumulative counters,\n   then dispatch again in fresh context."}},
-		{"loop-supervisor", []string{
-			"Rebriefing, resuming, and fresh sessions never reset",
-			"Treat a claimed\n`scope_blocker` as unverified",
-			"second substantive code review rejection or QA failure",
-			"earliest shared enforcement boundary",
-			"\"attempts\":",
-		}, nil},
 		{"code-reviewer", []string{
 			"findings may produce `REJECT`",
 			"\"classification\":\"new|repeat|scope_blocker\"",
@@ -824,7 +789,6 @@ func TestMutationGateAndChildHandbackContracts(t *testing.T) {
 		wants []string
 	}{
 		{"implementor", []string{"Never let a later command\nmask a failure", "remaining mutation allowance across the whole dispatch", "stop and return control with the cumulative count"}},
-		{"loop-supervisor", []string{"including pipeline failures. A later command must not mask a failed gate", "Bound each implementor dispatch by the remaining allowance", "Do not authorize a fourth mutation until the"}},
 		{"plan-supervisor", []string{"including pipeline failures. A later command must not mask a failed gate", "stop its mutations at the next structural", "receive control and cumulative evidence"}},
 	} {
 		d, err := ParseFile(filepath.Join("..", "..", "agents", tc.agent+".md"))
@@ -844,20 +808,6 @@ func TestSupervisorsRecoverOverbroadPhasesByStableBaseDecomposition(t *testing.T
 		agent string
 		wants []string
 	}{
-		{"loop-supervisor", []string{
-			"Before a\nfourth mutation, perform the structural recovery test",
-			"multiple independently testable\nproducer-to-consumer paths or state machines",
-			"original task retains all counters",
-			"Assign every original DoD\nitem to at least one replacement slice",
-			"failed parent attempts attributable to its owned path",
-			"permit one\nstructural split per lineage",
-			"Start replacement workspaces from the\nstable revision",
-			"`recovery.mode: split`",
-			"stop the failed-scope\nloop",
-			`"scope_id": "deterministic-id"`,
-			"`recovery.mode: exhausted`",
-			"Exhaustion is not an external blocker",
-		}},
 		{"plan-supervisor", []string{
 			"mandatorily before a fourth mutation",
 			"non-mutating aggregate acceptance gate",
@@ -887,13 +837,6 @@ func TestSupervisorsRecoverOverbroadPhasesByStableBaseDecomposition(t *testing.T
 		})
 	}
 
-	loop, err := ParseFile(filepath.Join("..", "..", "agents", "loop-supervisor.md"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Contains(loop.Body, "<agent-hooks:invoke:decompose>") {
-		t.Error("loop-supervisor must propose a split, not invoke materialization")
-	}
 	plan, err := ParseFile(filepath.Join("..", "..", "agents", "plan-supervisor.md"))
 	if err != nil {
 		t.Fatal(err)
@@ -905,7 +848,7 @@ func TestSupervisorsRecoverOverbroadPhasesByStableBaseDecomposition(t *testing.T
 		"owned by at least one complete vertical slice or the aggregate gate",
 		"replacement counters start\nat zero",
 	} {
-		if strings.Contains(loop.Body, forbidden) || strings.Contains(plan.Body, forbidden) {
+		if strings.Contains(plan.Body, forbidden) {
 			t.Errorf("supervisors retain unsafe split contract %q", forbidden)
 		}
 	}
@@ -982,23 +925,6 @@ func TestReviewerAndQARunnerScopeBoundaries(t *testing.T) {
 			t.Errorf("qa-runner missing symmetric boundary assertion: %q", want)
 		}
 	}
-
-	ls, err := ParseFile(filepath.Join("..", "..", "agents", "loop-supervisor.md"))
-	if err != nil {
-		t.Fatalf("parse loop-supervisor: %v", err)
-	}
-	lsWants := []string{
-		"Reclassify review findings grounded solely on absent dynamic evidence",
-		"out-of-authority",
-		"authoritative for runtime and visual claims",
-		"authoritative for code-level contracts",
-		"qa-runner` `FAIL` counts equivalently toward the two-rejection diagnostic trigger",
-	}
-	for _, want := range lsWants {
-		if !strings.Contains(ls.Body, want) {
-			t.Errorf("loop-supervisor missing authority filtering or precedence assertion: %q", want)
-		}
-	}
 }
 
 func TestParseFrontmatterRejectsInvalidSchema(t *testing.T) {
@@ -1037,13 +963,9 @@ func TestSupervisorLedgerAndCurationFirewallContracts(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse plan-supervisor: %v", err)
 	}
-	loopSup, err := ParseFile(filepath.Join("..", "..", "agents", "loop-supervisor.md"))
-	if err != nil {
-		t.Fatalf("parse loop-supervisor: %v", err)
-	}
 
 	t.Run("supervisors register record-ledger hook and invoke placeholder exactly once", func(t *testing.T) {
-		for _, d := range []Definition{planSup, loopSup} {
+		for _, d := range []Definition{planSup} {
 			foundHook := false
 			for _, h := range d.Fabric.Hooks {
 				if h == "record-ledger" {
@@ -1077,29 +999,6 @@ func TestSupervisorLedgerAndCurationFirewallContracts(t *testing.T) {
 			}
 		}
 	})
-
-	t.Run("loop-supervisor carries normative micro-ledger schema and 360-degree curation firewall", func(t *testing.T) {
-		wants := []string{
-			"## Micro-Ledger & Iteration Tracking",
-			"\"tier\": \"micro\"",
-			"\"task_id\":",
-			"\"iteration\":",
-			"\"phase\":",
-			"\"findings\":",
-			"\"remediation_targets\":",
-			"The supervisor acts as a curation firewall",
-			"Verify whether finding F1",
-			"stripping subjective reviewer commentary",
-			"never forward implementor rationalizations, excuses, or conversational\n   debates",
-			"original DoD as reference and exact commands",
-			"pass only objective failing gate/test logs, breached contracts, and diffs; filter out\nconversational debates or excuses",
-		}
-		for _, want := range wants {
-			if !strings.Contains(loopSup.Body, want) {
-				t.Errorf("loop-supervisor missing micro-ledger / firewall contract %q", want)
-			}
-		}
-	})
 }
 
 func TestWorkersDecoupledFromLedgerStorage(t *testing.T) {
@@ -1124,17 +1023,11 @@ func TestExternalPreReviewEvidenceContract(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ls, err := ParseFile(filepath.Join("..", "..", "agents", "loop-supervisor.md"))
-	if err != nil {
-		t.Fatal(err)
-	}
-
 	for _, tc := range []struct {
 		name string
 		body string
 	}{
 		{"code-reviewer", cr.Body},
-		{"loop-supervisor", ls.Body},
 	} {
 		lower := strings.ToLower(tc.body)
 		for _, token := range []string{"glide", "fastino", "jev", "typesafe", "openai", "anthropic"} {
@@ -1152,17 +1045,6 @@ func TestExternalPreReviewEvidenceContract(t *testing.T) {
 	} {
 		if !strings.Contains(cr.Body, want) {
 			t.Errorf("code-reviewer missing external pre-review contract %q", want)
-		}
-	}
-
-	for _, want := range []string{
-		"prepared external pre-review evidence, pass it as advisory leads",
-		"same-revision exact-command evidence",
-		"No external rating yields\n   `ACCEPT`",
-		"missing or unavailable pre-review never changes the reviewer\n   dispatch: proceed unchanged",
-	} {
-		if !strings.Contains(ls.Body, want) {
-			t.Errorf("loop-supervisor missing external pre-review handoff %q", want)
 		}
 	}
 

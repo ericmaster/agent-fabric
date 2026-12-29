@@ -71,7 +71,7 @@ body{margin:0;background:#090d16;color:#e2e8f0;font:1rem/1.65 system-ui,sans-ser
     <h2>2 · Keep implementation and fixes together</h2>
     <p>The implementor owns diagnosis, edits, required runtime checks and review fixes in one session. Freeze the candidate for an independent, read-only code-reviewer; ordinary fixes resume that reviewer. Later edits invalidate affected checks and review evidence.</p>
     <p>A coordinator owns dependencies and integrated acceptance, not product implementation. Workers receive bounded slices, contracts and checks—not whole transcripts. If nested review dispatch is unavailable, the parent invokes the reviewer directly; missing review is incomplete acceptance.</p>
-    <p>Fresh direct work needs no supervisor ledger. Coordinated work has one macro-state owner; explicit checkpoint continuations retain their history and limits. No nested supervisors or new loop-supervisor tasks.</p>
+    <p>Fresh direct work needs no supervisor ledger. Coordinated work has one macro-state owner; explicit checkpoint continuations retain their history and limits. No nested supervisors.</p>
   </section>
   <section id="recovery" class="fabric-panel">
     <h2>3 · Repair causes; amend exhausted approaches</h2>
@@ -98,7 +98,7 @@ body{margin:0;background:#090d16;color:#e2e8f0;font:1rem/1.65 system-ui,sans-ser
   <p class="mt-3"><strong>Bug-fixer</strong> captures and independently reviews a defect report, then routes an executable fix or needs-plan work. <strong>Expert-debugger</strong> provides a bounded diagnosis when assigned. <strong>QA-runner</strong> runs selected dynamic checks. <strong>Deploy-supervisor</strong> owns a separately scoped, authorized post-merge release. None is a mandatory extra layer for every task.</p>
   <p>Each fresh child needs a self-contained packet: declared roots, scope, authoritative inputs, permitted paths, checks, evidence and rollback. Missing authoritative inputs stop dispatch; ordinary discoverable setup is work, not a missing contract.</p>
   <p>Canonical definitions are rendered by harness adapters; configured hooks enrich task context, publication and checkpoints. Hooks resolve at install/sync, with Markdown preferred over scripts. Portable shell hooks are explicit instructions, not runtime event enforcement. Wait for native completion signals rather than polling agents.</p>
-  <p><strong>Compatibility:</strong> existing loop-supervisor continuations retain their identities, evidence and budgets; they are not the entry point for new work.</p>
+  <p><strong>Retired:</strong> <code>loop-supervisor</code> and <code>/task-review</code> have been removed; use <code>plan-supervisor</code> (or direct <code>implementor</code>) and <code>/harness-review</code>.</p>
 </details>
 
 <footer id="sources" class="fabric-panel mt-4 text-sm text-slate-400">

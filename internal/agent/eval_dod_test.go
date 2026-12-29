@@ -69,10 +69,6 @@ func evalDoDObligations(role string) []string {
 			"QA discretion and `implementation_ready` do not bypass mandatory evidence")
 	default:
 		guard, acceptance := "Before phase dispatch, validate", "Before phase PASS, independently reconcile"
-		if role == "loop-supervisor" {
-			guard = "Before initial, retry and remediation implementation dispatch, validate"
-			acceptance = "Before final PASS, independently reconcile"
-		}
 		return append(common, guard, acceptance,
 			"Missing, empty, ambiguous or unresolvable criteria block implementation dispatch and edits, never PASS",
 			"in implementation packets and final reconciliation",
@@ -97,7 +93,7 @@ func evalDoDMissing(body string, obligations []string) []string {
 }
 
 func TestEvalDoDCanonicalRoleContracts(t *testing.T) {
-	for _, role := range []string{"planner", "plan-supervisor", "loop-supervisor", "implementor"} {
+	for _, role := range []string{"planner", "plan-supervisor", "implementor"} {
 		t.Run(role, func(t *testing.T) {
 			d, err := ParseFile(filepath.Join("..", "..", "agents", role+".md"))
 			if err != nil {

@@ -7,8 +7,8 @@ see [decision ownership and closure](../specs/task-retrospective.md#decision-own
 Children report signals upward; assigned review episodes remain nonrecursive.
 During execution retain evidence and continue ordinary recovery; blocked or paused
 is not complete. Only an explicit user request for early review overrides this gate.
-`/task-review` is a deprecated, model-disabled redirect; migrate external callers
-and remove it when none remain. It has no scripts or second workflow.
+The deprecated `/task-review` redirect has been removed; migrate any remaining
+external callers to `/harness-review`.
 
 ## Lightweight activation and supervision
 

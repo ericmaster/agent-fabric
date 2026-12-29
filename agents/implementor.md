@@ -179,10 +179,7 @@ extra QA remains discretionary and belongs to the parent if elected. Production
 deployment requires explicit human confirmation; preserve security and rollback gates.
 
 Freeze the candidate revision/diff digest before review.
-For an existing legacy loop-supervisor continuation whose packet reserves review
-to that parent, return the frozen candidate and evidence to it without a second
-review dispatch or micro writer; retain that continuation's history and budgets.
-Otherwise supply a fresh read-only,
+Supply a fresh read-only,
 non-delegating reviewer the original task, baseline/DoD, permitted roots, exact
 base/diff/candidate and relevant objective evidence, never your conversation or
 rationalizations. Validate its packet immediately before dispatch.

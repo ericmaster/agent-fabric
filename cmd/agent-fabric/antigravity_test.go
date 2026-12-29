@@ -44,6 +44,7 @@ func TestAntigravityInstallSyncDoctorAndUninstallGlobal(t *testing.T) {
 		"implementation-plan/SKILL.md",
 		"implementation-plan/references/plan-template.md",
 		"plan-review/SKILL.md",
+		"code-review-gate/SKILL.md",
 	} {
 		if _, err := os.Stat(filepath.Join(home, ".gemini", "config", "skills", rel)); err != nil {
 			t.Fatalf("expected skill file %s missing: %v", rel, err)
@@ -101,7 +102,7 @@ func TestAntigravityInstallSyncDoctorAndUninstallGlobal(t *testing.T) {
 	}
 
 	// Editing inside markers is detected by doctor and preserved without --force
-	tampered := strings.Replace(string(afterSync), "vertical slicing", "horizontal slicing", 1)
+	tampered := strings.Replace(string(afterSync), "E2E vertical slices", "horizontal slices", 1)
 	if tampered == string(afterSync) {
 		t.Fatal("expected to tamper managed block text")
 	}
@@ -126,6 +127,9 @@ func TestAntigravityInstallSyncDoctorAndUninstallGlobal(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(home, ".gemini", "config", "skills", "implementation-plan")); !os.IsNotExist(err) {
 		t.Fatalf("skill directory not cleaned up: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(home, ".gemini", "config", "skills", "code-review-gate")); !os.IsNotExist(err) {
+		t.Fatalf("code-review-gate skill directory not cleaned up: %v", err)
 	}
 	remainingRules, err := os.ReadFile(geminiPath)
 	if err != nil {
@@ -153,6 +157,9 @@ func TestAntigravityProjectScopeInstallsSkillsAndGeminiMd(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(project, ".agents", "skills", "plan-review", "SKILL.md")); err != nil {
 		t.Fatalf("project plan-review skill missing: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(project, ".agents", "skills", "code-review-gate", "SKILL.md")); err != nil {
+		t.Fatalf("project code-review-gate skill missing: %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(project, "GEMINI.md")); err != nil {
 		t.Fatalf("project GEMINI.md missing: %v", err)

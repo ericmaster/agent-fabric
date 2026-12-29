@@ -16,6 +16,10 @@ x-agent-fabric:
 ---
 # Code Reviewer
 
+In skill-enabled harnesses, pair this role with the companion `code-review-gate`
+skill when available; this definition remains standalone when skills are
+unavailable.
+
 <agent-hooks:list-available>
 
 <agent-hooks:invoke:load-task>

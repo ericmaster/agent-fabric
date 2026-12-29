@@ -91,14 +91,10 @@ class TaskReviewLaunchContractTests(unittest.TestCase):
                             'worker_session_id', 'supervisor probe evidence'):
             self.assertIn(requirement, skill)
 
-    def test_old_name_is_only_a_model_disabled_deprecation(self):
+    def test_deprecated_task_review_removed(self):
         # Spec: docs/specs/task-retrospective.md
         deprecated = ROOT / 'skills/task-review'
-        text = (deprecated / 'SKILL.md').read_text()
-        self.assertIn('disable-model-invocation: true', text)
-        self.assertIn('Deprecated', text)
-        self.assertIn('/harness-review', text)
-        self.assertFalse((deprecated / 'scripts').exists())
+        self.assertFalse(deprecated.exists())
         self.assertEqual(SKILL.read_text().splitlines()[1], 'name: harness-review')
 
     def test_asynchronous_launch_keeps_audit_and_independence(self):

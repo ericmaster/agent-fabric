@@ -25,14 +25,16 @@ var (
 	agfGeminiStartMarker  = agfGeminiStartLine + "\n"
 	agfGeminiEndMarker    = agfGeminiEndLine + "\n"
 	agfGeminiManagedBlock = agfGeminiStartMarker +
-		"# Agent Fabric planning skills\n" +
-		"When authoring, refining, or amending a multi-step implementation plan (including in `/plan` mode), load the `implementation-plan` skill to enforce vertical slicing (`<= 1 h` E2E-evaluable slices), explicit readiness (`exec_ready` / `human_pull`), and verifiable Evaluation Baselines. Before proposing non-trivial or critical-surface plans, run an independent read-only review with the `plan-review` skill.\n" +
+		"# Agent Fabric skills\n" +
+		"- **Planning:** When authoring, refining, or amending a multi-step implementation plan (including in `/plan` mode), load `implementation-plan` (`<= 1 h` E2E vertical slices, explicit readiness, verifiable Evaluation Baselines). Before proposing non-trivial or critical-surface plans, run an independent read-only review with `plan-review`.\n" +
+		"- **Code review gate:** Before accepting non-trivial or critical code changes (complementing built-in review and two-axis `code-review`), load `code-review-gate` for static-gates-first, mental mutation testing, entry-to-sink security/persistence tracing, and `new`/`repeat` regression tracking.\n" +
 		agfGeminiEndMarker
 )
 
 var antigravityAgentSkills = map[string]string{
 	"planner":       "implementation-plan",
 	"plan-reviewer": "plan-review",
+	"code-reviewer": "code-review-gate",
 }
 
 func managedBlockHash(block []byte) string {

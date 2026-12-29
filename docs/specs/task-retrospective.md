@@ -31,9 +31,8 @@ to their implementation owner instead of disguising them as documentation fixes.
 
 ## Entry point
 
-`skills/harness-review/SKILL.md` is the executable workflow; `/task-review` is a
-deprecated redirect with no scripts or second workflow. Remove the redirect when
-its callers have migrated; all maintained entry points use `/harness-review`.
+`skills/harness-review/SKILL.md` is the executable workflow; the deprecated
+`/task-review` redirect has been removed and all callers must use `/harness-review`.
 
 Install the short `references/activation.md` pointer in native global instruction
 files using `scripts/install_context.py <file>...`. Only its marked block is

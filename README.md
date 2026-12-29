@@ -1,8 +1,8 @@
 # Agent Fabric
 
-Agent Fabric installs twelve portable agents into OpenCode, Kilo, Codex, Claude
+Agent Fabric installs eleven portable agents into OpenCode, Kilo, Codex, Claude
 Code, and Pi, and curated progressive-disclosure skills (plus a managed
-`GEMINI.md` planning pointer block) into Antigravity CLI. It copies generated
+`GEMINI.md` skills pointer block) into Antigravity CLI. It copies generated
 files and records ownership in a manifest so upgrades do not overwrite user
 edits.
 
@@ -66,10 +66,10 @@ outside a checkout.
 Global installation is the default. Use `--project` for files inside a specific
 repository. Generated paths are the native agent directories for each target.
 For Antigravity CLI, Agent Fabric installs curated skills (`implementation-plan`,
-`plan-review`) into `~/.gemini/config/skills/<skill>/` globally (or
-`.agents/skills/<skill>/` per project) and maintains a delimited planning-skills
-pointer block in `~/.gemini/GEMINI.md` (or `<project>/GEMINI.md`), removing
-unmodified legacy `agents/<agent-id>/agent.md` files on `sync`.
+`plan-review`, `code-review-gate`) into `~/.gemini/config/skills/<skill>/`
+globally (or `.agents/skills/<skill>/` per project) and maintains a delimited
+skills pointer block in `~/.gemini/GEMINI.md` (or `<project>/GEMINI.md`),
+removing unmodified legacy `agents/<agent-id>/agent.md` files on `sync`.
 
 Pi requires its optional subagent extension; follow [Pi setup](docs/runbooks/pi.md)
 before installing with `--tools pi`.
@@ -224,8 +224,6 @@ instructions or stalls. Retain evidence during execution; only an explicit user
 request permits early review. A visible
 supervisor delegates investigation to a persisted read-only worker, verifies
 blocker claims and owns authorized correction with tests and independent review.
-`/task-review` is deprecated; migrate callers to `/harness-review`.
-
 Install the short activation pointer in native global instructions as described
 in the runbook; the full workflow stays on demand. There are no native retrospective
 hooks, GLiDE calls, automatic capture or background review jobs. The same skill uses the host's existing

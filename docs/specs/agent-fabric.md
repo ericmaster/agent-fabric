@@ -107,10 +107,12 @@ Antigravity CLI uses progressive-disclosure skills instead of OpenCode-style
 agent profiles. Global curated skills are installed to
 `~/.gemini/config/skills/<skill>/`; project-scoped skills use
 `<project>/.agents/skills/<skill>/`. Currently `planner` maps to
-`implementation-plan` and `plan-reviewer` maps to `plan-review`; unmapped roles
-are recorded as omissions because Antigravity handles them via its native
-harness and companion skills. Installing or syncing curated Antigravity skills
-also idempotently upserts a delimited managed block
+`implementation-plan`, `plan-reviewer` maps to `plan-review`, and
+`code-reviewer` maps to `code-review-gate`; unmapped roles are recorded as
+omissions because Antigravity handles them via its native harness and companion
+skills. There are 11 active canonical agents (`loop-supervisor` and the
+deprecated `skills/task-review/` redirect are retired). Installing or syncing
+curated Antigravity skills also idempotently upserts a delimited managed block
 (`<!-- agent-fabric-antigravity:start -->` ... `<!-- agent-fabric-antigravity:end -->`)
 in `~/.gemini/GEMINI.md` (or `<project>/GEMINI.md` for project scope), enforcing
 the 24,000-byte rules limit, refusing symlinks or malformed/duplicate markers,
@@ -215,7 +217,7 @@ Release archives are static cross-platform builds accompanied by
 `sha256sums.txt` and a machine-readable `release-manifest.json`. Bootstrap verifies
 archive member paths and types before extraction, installs `agent-fabric` and a
 copied `agf` alias, stages bundled `agents/`, `adapters/`, `hooks/`, `assets/`,
-and `skills/` (including curated Antigravity planning skills) beside the binary,
+and `skills/` (including curated Antigravity skills) beside the binary,
 removes only its bundled source directories on upgrade, and never edits
 shell profiles. Archives include the optional Pi mode package at `extensions/pi`,
 including `secret-guard.ts`, and stage `extensions/opencode/secret-guard.ts`.
